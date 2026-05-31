@@ -28,7 +28,7 @@
   .chip.easy.active{border-color:var(--green);color:var(--green);background:rgba(22,163,74,.08)}
   .chip.medium.active{border-color:var(--yellow);color:var(--yellow);background:rgba(180,83,9,.08)}
   .chip.hard.active{border-color:var(--red);color:var(--red);background:rgba(220,38,38,.08)}
-  .main{flex:1;padding:12px 16px 80px}
+  .main{flex:1;padding:10px 14px 80px}
   .mode-toggle{display:flex;margin-bottom:14px;border:1px solid var(--border);border-radius:8px;overflow:hidden}
   .mode-btn{flex:1;padding:8px;font-size:12px;font-family:var(--mono);background:transparent;color:var(--muted);border:none;cursor:pointer;transition:all .15s}
   .mode-btn.active{background:var(--accent);color:#fff}
@@ -36,9 +36,9 @@
   .progress-fill{height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:2px;transition:width .3s}
   .card-counter{font-family:var(--mono);font-size:11px;color:var(--muted);text-align:center;margin-bottom:10px}
   .flashcard-wrap{perspective:1000px;margin-bottom:14px}
-  .flashcard{position:relative;width:100%;min-height:260px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);cursor:pointer}
+  .flashcard{position:relative;width:100%;min-height:460px;transform-style:preserve-3d;transition:transform .45s cubic-bezier(.4,0,.2,1);cursor:pointer}
   .flashcard.flipped{transform:rotateY(180deg)}
-  .card-face{position:absolute;width:100%;min-height:260px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:20px;background:var(--card);border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06)}
+  .card-face{position:absolute;width:100%;min-height:460px;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:22px;background:var(--card);border:1px solid var(--border);box-shadow:0 2px 12px rgba(0,0,0,.06)}
   .card-back{transform:rotateY(180deg);background:#f8f7ff;border-color:var(--accent)}
   .card-tag{display:flex;gap:8px;align-items:center;margin-bottom:14px}
   .diff-badge{font-family:var(--mono);font-size:10px;padding:3px 8px;border-radius:4px;font-weight:700}
@@ -51,6 +51,8 @@
   .card-title{font-size:18px;font-weight:700;line-height:1.35;margin-bottom:10px;color:var(--text)}
   .card-hint{font-size:13px;color:var(--muted);line-height:1.6}
   .card-hint code{font-family:var(--mono);font-size:11px;background:var(--code-bg);padding:1px 5px;border-radius:3px;color:var(--accent)}
+  .card-example{margin-top:12px;background:var(--code-bg);border-radius:8px;padding:9px 11px;font-family:var(--mono);font-size:11px;line-height:1.7;color:#444466;border:1px solid #d8d8ee}
+  .card-example .ex-label{font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:3px}
   .tap-hint{text-align:center;font-family:var(--mono);font-size:10px;color:var(--muted);margin-top:16px;opacity:.6}
   .back-section{margin-bottom:12px}
   .back-label{font-family:var(--mono);font-size:9px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);margin-bottom:5px}
@@ -164,6 +166,7 @@
             <div class="card-tag"><span class="diff-badge" id="cf-diff"></span><span class="cat-badge" id="cf-cat"></span><span class="card-num" id="cf-num"></span></div>
             <div class="card-title" id="cf-title"></div>
             <div class="card-hint" id="cf-hint"></div>
+            <div class="card-example" id="cf-example"><div class="ex-label">Example</div><div id="cf-example-text"></div></div>
             <div class="tap-hint">点击翻牌看解法 →</div>
           </div>
           <div class="card-face card-back">
@@ -184,7 +187,8 @@
         <button class="nav-btn" onclick="prevCard()">← 上一题</button>
         <button class="nav-btn primary" onclick="nextCard()">下一题 →</button>
       </div>
-      <div class="ai-panel" style="margin-top:12px">
+      <div style="text-align:center;padding:18px 0 8px;font-family:var(--mono);font-size:10px;color:var(--muted);opacity:.5">── 向下滚动 · AI追问 ──</div>
+      <div class="ai-panel" style="margin-top:0">
         <button class="ai-toggle" onclick="toggleAI()"><span class="spark">✦</span> AI 追问当前题目<span id="ai-arrow" style="margin-left:auto">▾</span></button>
         <div class="ai-body" id="ai-body">
           <div class="ai-presets">
@@ -226,6 +230,7 @@
 const LC_PROBLEMS = [
 // ── Array / String (24 problems) ──────────────────────────────────
 {id:1,num:88,title:"Merge Sorted Array",diff:"Easy",cat:"Array/String",hint:"两个有序数组合并，in-place，从后往前填",approach:"三指针 p1=m-1, p2=n-1, p=m+n-1 从大到小填入",complexity:"O(m+n) / O(1)",gotcha:"从后往前避免覆盖；最后 nums1[:p2+1]=nums2[:p2+1]",
+example:"Input: nums1=[1,2,3,0,0,0], m=3, nums2=[2,5,6], n=3\nOutput: [1,2,2,3,5,6]",
 code:`def merge(nums1,m,nums2,n):
     p1,p2,p=m-1,n-1,m+n-1
     while p1>=0 and p2>=0:
@@ -234,6 +239,7 @@ code:`def merge(nums1,m,nums2,n):
         p-=1
     nums1[:p2+1]=nums2[:p2+1]`},
 {id:2,num:27,title:"Remove Element",diff:"Easy",cat:"Array/String",hint:"原地删除值=val，返回新长度",approach:"slow 指向写位置，fast 遍历，遇到非 val 写入",complexity:"O(n) / O(1)",gotcha:"返回 k，后续元素无要求",
+example:"Input: nums=[3,2,2,3], val=3\nOutput: 2",
 code:`def removeElement(nums,val):
     slow=0
     for fast in range(len(nums)):
@@ -241,6 +247,7 @@ code:`def removeElement(nums,val):
             nums[slow]=nums[fast];slow+=1
     return slow`},
 {id:3,num:26,title:"Remove Duplicates from Sorted Array",diff:"Easy",cat:"Array/String",hint:"有序数组去重，每元素保留1次",approach:"slow=1，fast 从1开始，nums[fast]!=nums[fast-1] 时写入",complexity:"O(n) / O(1)",gotcha:"返回唯一元素个数 k",
+example:"Input: nums=[1,1,2,3,3]\nOutput: 3, nums=[1,2,3,_,_]",
 code:`def removeDuplicates(nums):
     slow=1
     for fast in range(1,len(nums)):
@@ -248,6 +255,7 @@ code:`def removeDuplicates(nums):
             nums[slow]=nums[fast];slow+=1
     return slow`},
 {id:4,num:80,title:"Remove Duplicates II",diff:"Medium",cat:"Array/String",hint:"有序数组去重，每元素最多保留2次",approach:"slow=2，判断 nums[fast]!=nums[slow-2]",complexity:"O(n) / O(1)",gotcha:"与26唯一区别：slow初始为2，比较位置 slow-2",
+example:"Input: nums=[1,1,1,2,2,3]\nOutput: 5, nums=[1,1,2,2,3]",
 code:`def removeDuplicates(nums):
     slow=2
     for fast in range(2,len(nums)):
@@ -255,6 +263,7 @@ code:`def removeDuplicates(nums):
             nums[slow]=nums[fast];slow+=1
     return slow`},
 {id:5,num:169,title:"Majority Element",diff:"Easy",cat:"Array/String",hint:"出现次数 > n/2 的元素",approach:"Boyer-Moore Voting：维护 candidate+count，不同-1，为0换候选",complexity:"O(n) / O(1)",gotcha:"题目保证存在，最后 candidate 一定正确",
+example:"Input: nums=[2,2,1,1,2]\nOutput: 2",
 code:`def majorityElement(nums):
     cand=count=0
     for n in nums:
@@ -262,20 +271,24 @@ code:`def majorityElement(nums):
         count+=(1 if n==cand else -1)
     return cand`},
 {id:6,num:189,title:"Rotate Array",diff:"Medium",cat:"Array/String",hint:"数组右移 k 位，in-place",approach:"三次翻转：整体→前k→后n-k；先 k%=n",complexity:"O(n) / O(1)",gotcha:"k 要先 mod n",
+example:"Input: nums=[1,2,3,4,5,6,7], k=3\nOutput: [5,6,7,1,2,3,4]",
 code:`def rotate(nums,k):
     n=len(nums);k%=n
     def rev(l,r):
         while l<r: nums[l],nums[r]=nums[r],nums[l];l+=1;r-=1
     rev(0,n-1);rev(0,k-1);rev(k,n-1)`},
 {id:7,num:121,title:"Best Time to Buy and Sell Stock",diff:"Easy",cat:"Array/String",hint:"单次交易最大利润",approach:"维护 min_price，每步更新 max_profit=price-min_price",complexity:"O(n) / O(1)",gotcha:"不能先卖后买",
+example:"Input: prices=[7,1,5,3,6,4]\nOutput: 5  (buy@1, sell@6)",
 code:`def maxProfit(prices):
     mn,res=float('inf'),0
     for p in prices: mn=min(mn,p);res=max(res,p-mn)
     return res`},
 {id:8,num:122,title:"Best Time to Buy and Sell Stock II",diff:"Medium",cat:"Array/String",hint:"无限次交易最大利润",approach:"贪心：只要 price[i]>price[i-1] 就累加差值",complexity:"O(n) / O(1)",gotcha:"等价于收集所有上升区间面积",
+example:"Input: prices=[7,1,5,3,6,4]\nOutput: 7",
 code:`def maxProfit(prices):
     return sum(max(prices[i]-prices[i-1],0) for i in range(1,len(prices)))`},
 {id:9,num:55,title:"Jump Game",diff:"Medium",cat:"Array/String",hint:"能否跳到末尾",approach:"贪心维护 max_reach，若 i>max_reach 则 false",complexity:"O(n) / O(1)",gotcha:"不需要具体路径",
+example:"Input: nums=[2,3,1,1,4]\nOutput: true",
 code:`def canJump(nums):
     reach=0
     for i,n in enumerate(nums):
@@ -283,6 +296,7 @@ code:`def canJump(nums):
         reach=max(reach,i+n)
     return True`},
 {id:10,num:45,title:"Jump Game II",diff:"Medium",cat:"Array/String",hint:"最少跳几次到末尾",approach:"贪心：维护 cur_end, far, jumps；到达 cur_end 时 jumps++",complexity:"O(n) / O(1)",gotcha:"最后一步不需要跳出数组",
+example:"Input: nums=[2,3,1,1,4]\nOutput: 2",
 code:`def jump(nums):
     jumps=cur_end=far=0
     for i in range(len(nums)-1):
@@ -290,6 +304,7 @@ code:`def jump(nums):
         if i==cur_end: jumps+=1;cur_end=far
     return jumps`},
 {id:11,num:274,title:"H-Index",diff:"Medium",cat:"Array/String",hint:"h篇论文各被引用≥h次",approach:"计数排序 cnt[min(c,n)]++，从大到小累加找最大 h",complexity:"O(n) / O(n)",gotcha:"桶排序比直接排序优一个 log",
+example:"Input: citations=[3,0,6,1,5]\nOutput: 3",
 code:`def hIndex(citations):
     n=len(citations);cnt=[0]*(n+1)
     for c in citations: cnt[min(c,n)]+=1
@@ -299,6 +314,7 @@ code:`def hIndex(citations):
         if total>=h: return h
     return 0`},
 {id:12,num:380,title:"Insert Delete GetRandom O(1)",diff:"Medium",cat:"Array/String",hint:"O(1) 插入删除随机取值",approach:"HashMap + 数组：删除时把末尾元素换到被删位置",complexity:"O(1) avg / O(n)",gotcha:"删除时先更新 map 再 pop",
+example:"Input: insert(1), insert(2), getRandom()\nOutput: 1 or 2",
 code:`import random
 class RandomizedSet:
     def __init__(self): self.mp={};self.lst=[]
@@ -312,6 +328,7 @@ class RandomizedSet:
         self.lst.pop();del self.mp[val];return True
     def getRandom(self): return random.choice(self.lst)`},
 {id:13,num:238,title:"Product of Array Except Self",diff:"Medium",cat:"Array/String",hint:"每个位置等于除自己外所有数的乘积，不用除法",approach:"左乘积存 output，右乘积用变量 r 从右扫一遍乘上",complexity:"O(n) / O(1)（output不算额外）",gotcha:"output 数组不算额外空间",
+example:"Input: nums=[1,2,3,4]\nOutput: [24,12,8,6]",
 code:`def productExceptSelf(nums):
     n=len(nums);out=[1]*n
     for i in range(1,n): out[i]=out[i-1]*nums[i-1]
@@ -319,6 +336,7 @@ code:`def productExceptSelf(nums):
     for i in range(n-1,-1,-1): out[i]*=r;r*=nums[i]
     return out`},
 {id:14,num:134,title:"Gas Station",diff:"Medium",cat:"Array/String",hint:"环形加油站能否走完一圈，返回起点",approach:"总 gas>=总 cost 必有解；贪心：tank<0 时换起点为 i+1",complexity:"O(n) / O(1)",gotcha:"两结论同时成立：总量可行↔有解",
+example:"Input: gas=[1,2,3,4,5], cost=[3,4,5,1,2]\nOutput: 3",
 code:`def canCompleteCircuit(gas,cost):
     if sum(gas)<sum(cost): return -1
     tank=start=0
@@ -327,6 +345,7 @@ code:`def canCompleteCircuit(gas,cost):
         if tank<0: tank=0;start=i+1
     return start`},
 {id:15,num:135,title:"Candy",diff:"Hard",cat:"Array/String",hint:"评分高的邻居糖果要更多，最少糖果数",approach:"两次遍历：左→右保证右高给更多，右→左保证左高给更多，取 max",complexity:"O(n) / O(n)",gotcha:"两次遍历结果要取 max，不能覆盖",
+example:"Input: ratings=[1,0,2]\nOutput: 5  (candy=[2,1,2])",
 code:`def candy(ratings):
     n=len(ratings);c=[1]*n
     for i in range(1,n):
@@ -335,6 +354,7 @@ code:`def candy(ratings):
         if ratings[i]>ratings[i+1]: c[i]=max(c[i],c[i+1]+1)
     return sum(c)`},
 {id:16,num:42,title:"Trapping Rain Water",diff:"Hard",cat:"Array/String",hint:"柱状图接雨水",approach:"双指针：lmax/rmax，哪边小处理哪边，water+=max-height[i]",complexity:"O(n) / O(1)",gotcha:"每位置能接=min(左最高,右最高)-自身高度",
+example:"Input: height=[0,1,0,2,1,0,1,3,2,1,2,1]\nOutput: 6",
 code:`def trap(height):
     l,r=0,len(height)-1;lm=rm=res=0
     while l<r:
@@ -348,6 +368,7 @@ code:`def trap(height):
             r-=1
     return res`},
 {id:17,num:13,title:"Roman to Integer",diff:"Easy",cat:"Array/String",hint:"罗马数字转整数",approach:"HashMap 映射，遇到当前<下一个时减去，否则加上",complexity:"O(n) / O(1)",gotcha:"IV=4 需要减法",
+example:"Input: s=\"MCMXCIV\"\nOutput: 1994",
 code:`def romanToInt(s):
     v={'I':1,'V':5,'X':10,'L':50,'C':100,'D':500,'M':1000}
     res=0
@@ -356,6 +377,7 @@ code:`def romanToInt(s):
         else: res+=v[s[i]]
     return res`},
 {id:18,num:12,title:"Integer to Roman",diff:"Medium",cat:"Array/String",hint:"整数转罗马数字",approach:"从大到小贪心：vals 列表从大到小，能减就减并拼接符号",complexity:"O(1) / O(1)",gotcha:"包含 CM/CD/XC 等减法组合",
+example:"Input: num=1994\nOutput: \"MCMXCIV\"",
 code:`def intToRoman(num):
     vals=[(1000,'M'),(900,'CM'),(500,'D'),(400,'CD'),(100,'C'),
           (90,'XC'),(50,'L'),(40,'XL'),(10,'X'),(9,'IX'),
@@ -365,10 +387,12 @@ code:`def intToRoman(num):
         while num>=v: res+=s;num-=v
     return res`},
 {id:19,num:58,title:"Length of Last Word",diff:"Easy",cat:"Array/String",hint:"最后一个单词的长度",approach:"rstrip() 去掉尾部空格，再从右数到空格",complexity:"O(n) / O(1)",gotcha:"注意末尾空格",
+example:"Input: s=\"Hello World\"\nOutput: 5",
 code:`def lengthOfLastWord(s):
     s=s.rstrip()
     return len(s)-s.rfind(' ')-1`},
 {id:20,num:14,title:"Longest Common Prefix",diff:"Easy",cat:"Array/String",hint:"字符串数组的最长公共前缀",approach:"以第一个串为基准，逐字符比较所有串",complexity:"O(n*m) / O(1)",gotcha:"任一串不匹配立即返回",
+example:"Input: strs=[\"flower\",\"flow\",\"flight\"]\nOutput: \"fl\"",
 code:`def longestCommonPrefix(strs):
     if not strs: return ''
     for i,c in enumerate(strs[0]):
@@ -376,9 +400,11 @@ code:`def longestCommonPrefix(strs):
             if i>=len(s) or s[i]!=c: return strs[0][:i]
     return strs[0]`},
 {id:21,num:151,title:"Reverse Words in a String",diff:"Medium",cat:"Array/String",hint:"翻转字符串中的单词顺序",approach:"split() 自动处理多余空格，reversed 拼接",complexity:"O(n) / O(n)",gotcha:"首尾空格和多个空格 split() 自动处理",
+example:"Input: s=\"  hello world  \"\nOutput: \"world hello\"",
 code:`def reverseWords(s):
     return ' '.join(reversed(s.split()))`},
 {id:22,num:6,title:"Zigzag Conversion",diff:"Medium",cat:"Array/String",hint:"Z字形排列后按行读取",approach:"模拟：维护 rows 列表，用 dir 控制行走方向",complexity:"O(n) / O(n)",gotcha:"numRows=1 时直接返回",
+example:"Input: s=\"PAYPALISHIRING\", numRows=3\nOutput: \"PAHNAPLSIIGYIR\"",
 code:`def convert(s,numRows):
     if numRows==1: return s
     rows=['']*numRows;r=0;dr=1
@@ -389,9 +415,11 @@ code:`def convert(s,numRows):
         r+=dr
     return ''.join(rows)`},
 {id:23,num:28,title:"Find the Index of First Occurrence",diff:"Easy",cat:"Array/String",hint:"字符串 haystack 中找 needle 第一次出现位置",approach:"KMP 或直接 Python find()；KMP O(m+n)",complexity:"O(m+n) KMP / O(1) space",gotcha:"Python find() 即可；面试要会说 KMP 思路",
+example:"Input: haystack=\"sadbutsad\", needle=\"sad\"\nOutput: 0",
 code:`def strStr(haystack,needle):
     return haystack.find(needle)`},
 {id:24,num:68,title:"Text Justification",diff:"Hard",cat:"Array/String",hint:"文本两端对齐排版",approach:"贪心分行，每行尽量塞；最后一行左对齐；空格均匀分配（余数从左加）",complexity:"O(n*maxWidth) / O(n)",gotcha:"最后一行单词间单空格；只有1个单词时左对齐",
+example:"Input: words=[\"This\",\"is\",\"an\",\"example\"], maxWidth=16\nOutput: [\"This    is    an\",\"example         \"]",
 code:`def fullJustify(words,maxWidth):
     res=[];i=0
     while i<len(words):
@@ -410,6 +438,7 @@ code:`def fullJustify(words,maxWidth):
     return res`},
 // ── Two Pointers (5 problems) ─────────────────────────────────────
 {id:25,num:125,title:"Valid Palindrome",diff:"Easy",cat:"Two Pointers",hint:"只考虑字母数字，忽略大小写",approach:"双指针 left/right，跳过非字母数字，比较 lowercase",complexity:"O(n) / O(1)",gotcha:"isalnum() 判断",
+example:"Input: s=\"A man, a plan, a canal: Panama\"\nOutput: true",
 code:`def isPalindrome(s):
     l,r=0,len(s)-1
     while l<r:
@@ -419,12 +448,14 @@ code:`def isPalindrome(s):
         l+=1;r-=1
     return True`},
 {id:26,num:392,title:"Is Subsequence",diff:"Easy",cat:"Two Pointers",hint:"s 是否是 t 的子序列",approach:"双指针，s 指针匹配到 len(s) 则 true",complexity:"O(n) / O(1)",gotcha:"follow-up 大量 s 查询时用 DP 预处理 t",
+example:"Input: s=\"ace\", t=\"abcde\"\nOutput: true",
 code:`def isSubsequence(s,t):
     i=0
     for c in t:
         if i<len(s) and c==s[i]: i+=1
     return i==len(s)`},
 {id:27,num:167,title:"Two Sum II",diff:"Medium",cat:"Two Pointers",hint:"有序数组找两数之和",approach:"左右双指针，和大右移，和小左移",complexity:"O(n) / O(1)",gotcha:"返回 1-indexed；题目保证有解",
+example:"Input: numbers=[2,7,11,15], target=9\nOutput: [1,2]",
 code:`def twoSum(numbers,target):
     l,r=0,len(numbers)-1
     while l<r:
@@ -433,6 +464,7 @@ code:`def twoSum(numbers,target):
         elif s<target: l+=1
         else: r-=1`},
 {id:28,num:11,title:"Container With Most Water",diff:"Medium",cat:"Two Pointers",hint:"两柱子围成最大面积",approach:"双指针，每次移动较矮那根，更新 max area",complexity:"O(n) / O(1)",gotcha:"移动较矮的：移动较高的只会面积更小",
+example:"Input: height=[1,8,6,2,5,4,8,3,7]\nOutput: 49",
 code:`def maxArea(height):
     l,r=0,len(height)-1;res=0
     while l<r:
@@ -441,6 +473,7 @@ code:`def maxArea(height):
         else: r-=1
     return res`},
 {id:29,num:15,title:"3Sum",diff:"Medium",cat:"Two Pointers",hint:"找所有不重复三元组和为0",approach:"排序+固定i，双指针left/right；跳过重复",complexity:"O(n²) / O(1)",gotcha:"i>0且nums[i]==nums[i-1]跳；找到后也跳重复",
+example:"Input: nums=[-1,0,1,2,-1,-4]\nOutput: [[-1,-1,2],[-1,0,1]]",
 code:`def threeSum(nums):
     nums.sort();res=[]
     for i in range(len(nums)-2):
@@ -458,6 +491,7 @@ code:`def threeSum(nums):
     return res`},
 // ── Sliding Window (4 problems) ───────────────────────────────────
 {id:30,num:209,title:"Minimum Size Subarray Sum",diff:"Medium",cat:"Sliding Window",hint:"和≥target 的最短子数组",approach:"sliding window：right扩，sum>=target时收缩left，更新min",complexity:"O(n) / O(1)",gotcha:"结果为inf返回0",
+example:"Input: target=7, nums=[2,3,1,2,4,3]\nOutput: 2  ([4,3])",
 code:`def minSubArrayLen(target,nums):
     l=s=0;res=float('inf')
     for r in range(len(nums)):
@@ -465,6 +499,7 @@ code:`def minSubArrayLen(target,nums):
         while s>=target: res=min(res,r-l+1);s-=nums[l];l+=1
     return res if res!=float('inf') else 0`},
 {id:31,num:3,title:"Longest Substring Without Repeating",diff:"Medium",cat:"Sliding Window",hint:"最长无重复字符子串",approach:"HashMap存字符最后位置，left=max(left,last+1)",complexity:"O(n) / O(min(m,n))",gotcha:"left只往右移，用max防止回退",
+example:"Input: s=\"abcabcbb\"\nOutput: 3  (\"abc\")",
 code:`def lengthOfLongestSubstring(s):
     last={};res=l=0
     for r,c in enumerate(s):
@@ -472,6 +507,7 @@ code:`def lengthOfLongestSubstring(s):
         last[c]=r;res=max(res,r-l+1)
     return res`},
 {id:32,num:30,title:"Substring with Concatenation of All Words",diff:"Hard",cat:"Sliding Window",hint:"找所有单词串联子串起始位置",approach:"枚举起点0~w-1，sliding window用HashMap统计；每次滑动一个词长",complexity:"O(n*k) / O(k)",gotcha:"固定词长使 sliding window 可行",
+example:"Input: s=\"barfoothefoobarman\", words=[\"foo\",\"bar\"]\nOutput: [0,9]",
 code:`from collections import Counter
 def findSubstring(s,words):
     if not s or not words: return []
@@ -489,6 +525,7 @@ def findSubstring(s,words):
             else: have={};cnt=0;l=r+w
     return res`},
 {id:33,num:76,title:"Minimum Window Substring",diff:"Hard",cat:"Sliding Window",hint:"包含t所有字符的最小窗口",approach:"双Counter，维护formed/required，满足条件后收缩",complexity:"O(|S|+|T|) / O(|S|+|T|)",gotcha:"formed条件：某字符在窗口内数量恰好达到需求才+1",
+example:"Input: s=\"ADOBECODEBANC\", t=\"ABC\"\nOutput: \"BANC\"",
 code:`from collections import Counter
 def minWindow(s,t):
     need=Counter(t);have,req=0,len(need)
@@ -504,6 +541,7 @@ def minWindow(s,t):
     return s[res[0]:res[1]+1] if mn!=float('inf') else ""`},
 // ── Matrix (5 problems) ───────────────────────────────────────────
 {id:34,num:36,title:"Valid Sudoku",diff:"Medium",cat:"Matrix",hint:"验证数独合法性（不需要可解）",approach:"三个 HashSet 数组 rows/cols/boxes，遍历一次",complexity:"O(1) / O(1)（固定81格）",gotcha:"box index = (r//3)*3 + c//3",
+example:"Input: valid board with no repeats\nOutput: true",
 code:`def isValidSudoku(board):
     rows=[set() for _ in range(9)]
     cols=[set() for _ in range(9)]
@@ -517,6 +555,7 @@ code:`def isValidSudoku(board):
             rows[r].add(v);cols[c].add(v);boxes[b].add(v)
     return True`},
 {id:35,num:54,title:"Spiral Matrix",diff:"Medium",cat:"Matrix",hint:"螺旋顺序读取矩阵",approach:"维护 top/bottom/left/right 四边界，每次读一层缩边",complexity:"O(m*n) / O(1)",gotcha:"缩边时注意判断是否还有行/列",
+example:"Input: matrix=[[1,2,3],[4,5,6],[7,8,9]]\nOutput: [1,2,3,6,9,8,7,4,5]",
 code:`def spiralOrder(matrix):
     res=[];t,b,l,r=0,len(matrix)-1,0,len(matrix[0])-1
     while t<=b and l<=r:
@@ -532,12 +571,14 @@ code:`def spiralOrder(matrix):
             l+=1
     return res`},
 {id:36,num:48,title:"Rotate Image",diff:"Medium",cat:"Matrix",hint:"顺时针旋转90度，in-place",approach:"先转置（沿主对角线swap），再水平翻转",complexity:"O(n²) / O(1)",gotcha:"转置只 swap i<j 的部分",
+example:"Input: matrix=[[1,2,3],[4,5,6],[7,8,9]]\nOutput: [[7,4,1],[8,5,2],[9,6,3]]",
 code:`def rotate(matrix):
     n=len(matrix)
     for i in range(n):
         for j in range(i+1,n): matrix[i][j],matrix[j][i]=matrix[j][i],matrix[i][j]
     for row in matrix: row.reverse()`},
 {id:37,num:73,title:"Set Matrix Zeroes",diff:"Medium",cat:"Matrix",hint:"有0的行列全置零，in-place O(1)空间",approach:"用第一行/列作标记，先记录第一行列自身是否有0，最后单独处理",complexity:"O(m*n) / O(1)",gotcha:"先记录第一行第一列是否有0再用它们做标记",
+example:"Input: matrix=[[1,1,1],[1,0,1],[1,1,1]]\nOutput: [[1,0,1],[0,0,0],[1,0,1]]",
 code:`def setZeroes(matrix):
     m,n=len(matrix),len(matrix[0])
     fr=any(matrix[0][j]==0 for j in range(n))
@@ -553,6 +594,7 @@ code:`def setZeroes(matrix):
     if fc:
         for i in range(m): matrix[i][0]=0`},
 {id:38,num:289,title:"Game of Life",diff:"Medium",cat:"Matrix",hint:"生命游戏：同时更新所有细胞",approach:"用中间状态标记：2=死→活，-1=活→死，避免覆盖影响",complexity:"O(m*n) / O(1)",gotcha:"需要同时更新，用编码避免 O(mn) 额外空间",
+example:"Input: board=[[0,1,0],[0,0,1],[1,1,1],[0,0,0]]\nOutput: [[0,0,0],[1,0,1],[0,1,1],[0,1,0]]",
 code:`def gameOfLife(board):
     m,n=len(board),len(board[0])
     def live_nbrs(r,c):
@@ -572,9 +614,11 @@ code:`def gameOfLife(board):
         for c in range(n): board[r][c]=1 if board[r][c]>0 else 0`},
 // ── HashMap (9 problems) ──────────────────────────────────────────
 {id:39,num:383,title:"Ransom Note",diff:"Easy",cat:"HashMap",hint:"magazine字母能否拼出ransomnote",approach:"Counter(magazine) 减 Counter(ransomNote)，检查无负数",complexity:"O(m+n) / O(1)",gotcha:"直接用 Counter 相减",
+example:"Input: ransomNote=\"aa\", magazine=\"aab\"\nOutput: true",
 code:`from collections import Counter
 def canConstruct(rn,mag): return not (Counter(rn)-Counter(mag))`},
 {id:40,num:205,title:"Isomorphic Strings",diff:"Easy",cat:"HashMap",hint:"两字符串是否同构",approach:"双向映射：s→t 和 t→s 都要维护",complexity:"O(n) / O(1)",gotcha:"单向映射不够，如 s='ab' t='aa' 会漏",
+example:"Input: s=\"egg\", t=\"add\"\nOutput: true",
 code:`def isIsomorphic(s,t):
     st={};ts={}
     for a,b in zip(s,t):
@@ -582,6 +626,7 @@ code:`def isIsomorphic(s,t):
         st[a]=b;ts[b]=a
     return True`},
 {id:41,num:290,title:"Word Pattern",diff:"Easy",cat:"HashMap",hint:"pattern 和 s 是否匹配",approach:"双向映射：char↔word",complexity:"O(n) / O(n)",gotcha:"同 205，双向映射",
+example:"Input: pattern=\"abba\", s=\"dog cat cat dog\"\nOutput: true",
 code:`def wordPattern(pattern,s):
     ws=s.split();pw={};wp={}
     if len(pattern)!=len(ws): return False
@@ -590,21 +635,25 @@ code:`def wordPattern(pattern,s):
         pw[p]=w;wp[w]=p
     return True`},
 {id:42,num:242,title:"Valid Anagram",diff:"Easy",cat:"HashMap",hint:"两字符串是否互为变位词",approach:"Counter(s)==Counter(t)",complexity:"O(n) / O(1)",gotcha:"Unicode follow-up 用 HashMap",
+example:"Input: s=\"anagram\", t=\"nagaram\"\nOutput: true",
 code:`from collections import Counter
 def isAnagram(s,t): return Counter(s)==Counter(t)`},
 {id:43,num:49,title:"Group Anagrams",diff:"Medium",cat:"HashMap",hint:"字符串列表按变位词分组",approach:"key=tuple(sorted(word)) 归入 defaultdict",complexity:"O(n*k*log k) / O(nk)",gotcha:"sorted 返回 list，需 tuple 作 key",
+example:"Input: strs=[\"eat\",\"tea\",\"tan\",\"ate\",\"nat\",\"bat\"]\nOutput: [[eat,tea,ate],[tan,nat],[bat]]",
 code:`from collections import defaultdict
 def groupAnagrams(strs):
     d=defaultdict(list)
     for s in strs: d[tuple(sorted(s))].append(s)
     return list(d.values())`},
 {id:44,num:1,title:"Two Sum",diff:"Easy",cat:"HashMap",hint:"找两数之和等于 target",approach:"HashMap存已见数字和下标，complement=target-num",complexity:"O(n) / O(n)",gotcha:"不能用同一元素两次",
+example:"Input: nums=[2,7,11,15], target=9\nOutput: [0,1]",
 code:`def twoSum(nums,target):
     seen={}
     for i,n in enumerate(nums):
         if target-n in seen: return [seen[target-n],i]
         seen[n]=i`},
 {id:45,num:202,title:"Happy Number",diff:"Easy",cat:"HashMap",hint:"各位数字平方和最终是否为1",approach:"快慢指针或 set 存已见数；不快乐数会进入含4的循环",complexity:"O(log n) / O(1)",gotcha:"Floyd 检测环更优雅",
+example:"Input: n=19\nOutput: true  (1+81=82, 64+4=68, 36+64=100, 1)",
 code:`def isHappy(n):
     def nxt(n): return sum(int(d)**2 for d in str(n))
     slow=fast=n
@@ -613,6 +662,7 @@ code:`def isHappy(n):
         if slow==fast: break
     return slow==1`},
 {id:46,num:219,title:"Contains Duplicate II",diff:"Easy",cat:"HashMap",hint:"距离≤k 的相同元素",approach:"滑动窗口 HashSet 大小 k+1",complexity:"O(n) / O(k)",gotcha:"窗口超过 k 时移除最旧元素",
+example:"Input: nums=[1,2,3,1], k=3\nOutput: true",
 code:`def containsNearbyDuplicate(nums,k):
     win=set()
     for i,n in enumerate(nums):
@@ -621,6 +671,7 @@ code:`def containsNearbyDuplicate(nums,k):
         if len(win)>k: win.remove(nums[i-k])
     return False`},
 {id:47,num:128,title:"Longest Consecutive Sequence",diff:"Medium",cat:"HashMap",hint:"最长连续整数序列",approach:"HashSet+只从序列起点（num-1不存在时）开始数",complexity:"O(n) / O(n)",gotcha:"关键：只从起点出发，避免 O(n²)",
+example:"Input: nums=[100,4,200,1,3,2]\nOutput: 4  ([1,2,3,4])",
 code:`def longestConsecutive(nums):
     s=set(nums);res=0
     for n in s:
@@ -631,6 +682,7 @@ code:`def longestConsecutive(nums):
     return res`},
 // ── Intervals (4 problems) ────────────────────────────────────────
 {id:48,num:228,title:"Summary Ranges",diff:"Easy",cat:"Intervals",hint:"把连续整数范围用 'a->b' 或 'a' 表示",approach:"双指针找每段起止",complexity:"O(n) / O(1)",gotcha:"末尾加虚拟 sentinel 或单独处理最后一段",
+example:"Input: nums=[0,1,2,4,5,7]\nOutput: [0->2, 4->5, 7]",
 code:`def summaryRanges(nums):
     res=[];i=0
     while i<len(nums):
@@ -640,6 +692,7 @@ code:`def summaryRanges(nums):
         i+=1
     return res`},
 {id:49,num:56,title:"Merge Intervals",diff:"Medium",cat:"Intervals",hint:"合并所有重叠区间",approach:"按左端排序，遍历时若重叠则合并（取 max 右端），否则加入结果",complexity:"O(n log n) / O(n)",gotcha:"排序后遍历即可，不需要复杂数据结构",
+example:"Input: intervals=[[1,3],[2,6],[8,10],[15,18]]\nOutput: [[1,6],[8,10],[15,18]]",
 code:`def merge(intervals):
     intervals.sort();res=[intervals[0]]
     for s,e in intervals[1:]:
@@ -647,6 +700,7 @@ code:`def merge(intervals):
         else: res.append([s,e])
     return res`},
 {id:50,num:57,title:"Insert Interval",diff:"Medium",cat:"Intervals",hint:"在有序不重叠区间列表中插入新区间并合并",approach:"三阶段：不重叠在左→合并重叠→不重叠在右",complexity:"O(n) / O(n)",gotcha:"new[1]<intervals[i][0] 或 new[0]>intervals[i][1] 判断不重叠",
+example:"Input: intervals=[[1,3],[6,9]], newInterval=[2,5]\nOutput: [[1,5],[6,9]]",
 code:`def insert(intervals,newInterval):
     res=[];i=0;n=len(intervals)
     while i<n and intervals[i][1]<newInterval[0]:
@@ -657,6 +711,7 @@ code:`def insert(intervals,newInterval):
     res.append(newInterval)
     return res+intervals[i:]`},
 {id:51,num:452,title:"Minimum Arrows to Burst Balloons",diff:"Medium",cat:"Intervals",hint:"最少箭数刺破所有气球",approach:"按右端排序，贪心：每次在当前气球右端射，跳过所有被射的",complexity:"O(n log n) / O(1)",gotcha:"按右端排序（不是左端）",
+example:"Input: points=[[10,16],[2,8],[1,6],[7,12]]\nOutput: 2",
 code:`def findMinArrowShots(points):
     points.sort(key=lambda x:x[1])
     arrows=1;end=points[0][1]
@@ -665,6 +720,7 @@ code:`def findMinArrowShots(points):
     return arrows`},
 // ── Stack (5 problems) ────────────────────────────────────────────
 {id:52,num:20,title:"Valid Parentheses",diff:"Easy",cat:"Stack",hint:"括号匹配",approach:"Stack：遇开括号push，遇闭括号pop比较",complexity:"O(n) / O(n)",gotcha:"最后 stack 要为空",
+example:"Input: s=\"()[]{}\"\nOutput: true",
 code:`def isValid(s):
     stack=[];mp={')':'(', ']':'[', '}':'{'}
     for c in s:
@@ -674,6 +730,7 @@ code:`def isValid(s):
         else: stack.append(c)
     return not stack`},
 {id:53,num:71,title:"Simplify Path",diff:"Medium",cat:"Stack",hint:"Unix路径简化",approach:"split('/')，'..'时pop，'.'和空串跳过，其余push",complexity:"O(n) / O(n)",gotcha:"最后 '/'+'/'.join(stack)",
+example:"Input: path=\"/home/../usr//bin/\"\nOutput: \"/usr/bin\"",
 code:`def simplifyPath(path):
     stack=[]
     for p in path.split('/'):
@@ -682,6 +739,7 @@ code:`def simplifyPath(path):
         elif p and p!='.': stack.append(p)
     return '/'+'/'.join(stack)`},
 {id:54,num:155,title:"Min Stack",diff:"Medium",cat:"Stack",hint:"支持 getMin() O(1) 的栈",approach:"每个元素存 (val, cur_min)",complexity:"O(1) all ops / O(n)",gotcha:"push时 cur_min=min(val, top_min)",
+example:"Input: push(5), push(3), getMin()\nOutput: 3",
 code:`class MinStack:
     def __init__(self): self.stack=[]
     def push(self,val):
@@ -691,6 +749,7 @@ code:`class MinStack:
     def top(self): return self.stack[-1][0]
     def getMin(self): return self.stack[-1][1]`},
 {id:55,num:150,title:"Evaluate Reverse Polish Notation",diff:"Medium",cat:"Stack",hint:"逆波兰表达式求值",approach:"数字push，遇运算符pop两个计算后push",complexity:"O(n) / O(n)",gotcha:"Python除法用int(a/b)而非a//b（负数时不同）",
+example:"Input: tokens=[2,1,+,3,*]\nOutput: 9  ((2+1)*3)",
 code:`def evalRPN(tokens):
     stack=[]
     for t in tokens:
@@ -703,6 +762,7 @@ code:`def evalRPN(tokens):
         else: stack.append(int(t))
     return stack[0]`},
 {id:56,num:224,title:"Basic Calculator",diff:"Hard",cat:"Stack",hint:"含加减括号的计算器",approach:"Stack存(result,sign)，遇'('push当前状态，遇')'pop合并",complexity:"O(n) / O(n)",gotcha:"初始sign=1；'('前保存result和sign",
+example:"Input: s=\"(1+(4+5+2)-3)+(6+8)\"\nOutput: 23",
 code:`def calculate(s):
     stack=[];res=sign=1;res=0;num=0
     # reset
@@ -717,6 +777,7 @@ code:`def calculate(s):
     return res+sign*num`},
 // ── Linked List (11 problems) ─────────────────────────────────────
 {id:57,num:141,title:"Linked List Cycle",diff:"Easy",cat:"Linked List",hint:"检测链表是否有环",approach:"Floyd快慢指针，相遇则有环",complexity:"O(n) / O(1)",gotcha:"循环条件 fast and fast.next",
+example:"Input: head=[3,2,0,-4], pos=1\nOutput: true",
 code:`def hasCycle(head):
     slow=fast=head
     while fast and fast.next:
@@ -724,6 +785,7 @@ code:`def hasCycle(head):
         if slow==fast: return True
     return False`},
 {id:58,num:2,title:"Add Two Numbers",diff:"Medium",cat:"Linked List",hint:"链表表示数字相加",approach:"模拟加法，维护carry，同步遍历两链表",complexity:"O(max(m,n)) / O(max(m,n))",gotcha:"最后carry>0时还要加一个节点",
+example:"Input: l1=[2,4,3], l2=[5,6,4]\nOutput: [7,0,8]  (342+465=807)",
 code:`def addTwoNumbers(l1,l2):
     dummy=ListNode();cur=dummy;carry=0
     while l1 or l2 or carry:
@@ -734,6 +796,7 @@ code:`def addTwoNumbers(l1,l2):
         if l2: l2=l2.next
     return dummy.next`},
 {id:59,num:21,title:"Merge Two Sorted Lists",diff:"Easy",cat:"Linked List",hint:"合并两个有序链表",approach:"dummy head+双指针比较",complexity:"O(m+n) / O(1)",gotcha:"结束后连接剩余部分",
+example:"Input: l1=[1,2,4], l2=[1,3,4]\nOutput: [1,1,2,3,4,4]",
 code:`def mergeTwoLists(l1,l2):
     dummy=cur=ListNode()
     while l1 and l2:
@@ -743,6 +806,7 @@ code:`def mergeTwoLists(l1,l2):
     cur.next=l1 or l2
     return dummy.next`},
 {id:60,num:138,title:"Copy List with Random Pointer",diff:"Medium",cat:"Linked List",hint:"深拷贝含random指针的链表",approach:"HashMap old→new，两次遍历",complexity:"O(n) / O(n)",gotcha:"HashMap法最简洁；穿插法O(1)space",
+example:"Input: [[7,null],[13,0],[11,4],[10,2],[1,0]]\nOutput: deep copy",
 code:`def copyRandomList(head):
     if not head: return None
     mp={None:None};cur=head
@@ -754,6 +818,7 @@ code:`def copyRandomList(head):
         cur=cur.next
     return mp[head]`},
 {id:61,num:92,title:"Reverse Linked List II",diff:"Medium",cat:"Linked List",hint:"反转第left到right的子链表",approach:"找到left-1位置，头插法反转",complexity:"O(n) / O(1)",gotcha:"dummy head简化边界；一次遍历",
+example:"Input: head=[1,2,3,4,5], left=2, right=4\nOutput: [1,4,3,2,5]",
 code:`def reverseBetween(head,left,right):
     dummy=ListNode(0,head);prev=dummy
     for _ in range(left-1): prev=prev.next
@@ -763,6 +828,7 @@ code:`def reverseBetween(head,left,right):
         nxt.next=prev.next;prev.next=nxt
     return dummy.next`},
 {id:62,num:25,title:"Reverse Nodes in k-Group",diff:"Hard",cat:"Linked List",hint:"每k个一组反转链表",approach:"每次取k个节点反转；不足k不反转；dummy head",complexity:"O(n) / O(1)",gotcha:"需检查剩余是否≥k",
+example:"Input: head=[1,2,3,4,5], k=2\nOutput: [2,1,4,3,5]",
 code:`def reverseKGroup(head,k):
     dummy=ListNode(0,head);gp=dummy
     while True:
@@ -776,6 +842,7 @@ code:`def reverseKGroup(head,k):
         tmp=gp.next;gp.next=kth;gp=tmp
     return dummy.next`},
 {id:63,num:19,title:"Remove Nth Node From End",diff:"Medium",cat:"Linked List",hint:"删除倒数第n个节点",approach:"双指针，fast先走n+1步，再同步到fast=null",complexity:"O(n) / O(1)",gotcha:"dummy head简化删除head的情况",
+example:"Input: head=[1,2,3,4,5], n=2\nOutput: [1,2,3,5]",
 code:`def removeNthFromEnd(head,n):
     dummy=ListNode(0,head);fast=slow=dummy
     for _ in range(n+1): fast=fast.next
@@ -783,6 +850,7 @@ code:`def removeNthFromEnd(head,n):
     slow.next=slow.next.next
     return dummy.next`},
 {id:64,num:82,title:"Remove Duplicates from Sorted List II",diff:"Medium",cat:"Linked List",hint:"删除所有出现过重复的节点",approach:"dummy+prev指针，发现重复时跳过所有重复节点",complexity:"O(n) / O(1)",gotcha:"跳过时要检查后续节点",
+example:"Input: head=[1,2,3,3,4,4,5]\nOutput: [1,2,5]",
 code:`def deleteDuplicates(head):
     dummy=ListNode(0,head);prev=dummy
     while prev.next:
@@ -793,6 +861,7 @@ code:`def deleteDuplicates(head):
         else: prev=prev.next
     return dummy.next`},
 {id:65,num:61,title:"Rotate List",diff:"Medium",cat:"Linked List",hint:"链表右移k步",approach:"找尾节点和长度，成环后断开；新头=len-k%len处",complexity:"O(n) / O(1)",gotcha:"k%=n避免无效旋转",
+example:"Input: head=[1,2,3,4,5], k=2\nOutput: [4,5,1,2,3]",
 code:`def rotateRight(head,k):
     if not head: return head
     n=1;tail=head
@@ -805,6 +874,7 @@ code:`def rotateRight(head,k):
     new_head=cur.next;cur.next=None
     return new_head`},
 {id:66,num:86,title:"Partition List",diff:"Medium",cat:"Linked List",hint:"链表分区，<x的在前，>=x的在后",approach:"两个dummy head分别收集两部分，最后连接",complexity:"O(n) / O(1)",gotcha:"less_tail.next=None 防止环",
+example:"Input: head=[1,4,3,2,5,2], x=3\nOutput: [1,2,2,4,3,5]",
 code:`def partition(head,x):
     ld=ListNode();gd=ListNode();l=ld;g=gd
     while head:
@@ -814,6 +884,7 @@ code:`def partition(head,x):
     g.next=None;l.next=gd.next
     return ld.next`},
 {id:67,num:146,title:"LRU Cache",diff:"Medium",cat:"Linked List",hint:"实现LRU缓存（O(1) get/put）",approach:"OrderedDict 或 双向链表+HashMap；get/put时移到末尾",complexity:"O(1) / O(capacity)",gotcha:"OrderedDict.move_to_end() 最简洁",
+example:"Input: cap=2; put(1,1),put(2,2),get(1)=1,put(3,3),get(2)\nOutput: -1",
 code:`from collections import OrderedDict
 class LRUCache:
     def __init__(self,capacity):
@@ -827,20 +898,24 @@ class LRUCache:
         if len(self.cache)>self.cap: self.cache.popitem(last=False)`},
 // ── Binary Tree General (14 problems) ────────────────────────────
 {id:68,num:104,title:"Maximum Depth of Binary Tree",diff:"Easy",cat:"Binary Tree",hint:"二叉树最大深度",approach:"递归：1+max(left,right)；或 BFS 层数",complexity:"O(n) / O(h)",gotcha:"null返回0",
+example:"Input: root=[3,9,20,null,null,15,7]\nOutput: 3",
 code:`def maxDepth(root):
     if not root: return 0
     return 1+max(maxDepth(root.left),maxDepth(root.right))`},
 {id:69,num:100,title:"Same Tree",diff:"Easy",cat:"Binary Tree",hint:"两棵树是否完全相同",approach:"递归：根值相同且左右子树递归相同",complexity:"O(n) / O(h)",gotcha:"先判null情况",
+example:"Input: p=[1,2,3], q=[1,2,3]\nOutput: true",
 code:`def isSameTree(p,q):
     if not p and not q: return True
     if not p or not q or p.val!=q.val: return False
     return isSameTree(p.left,q.left) and isSameTree(p.right,q.right)`},
 {id:70,num:226,title:"Invert Binary Tree",diff:"Easy",cat:"Binary Tree",hint:"翻转二叉树",approach:"递归：swap左右，再递归翻转",complexity:"O(n) / O(h)",gotcha:"经典题",
+example:"Input: root=[4,2,7,1,3,6,9]\nOutput: [4,7,2,9,6,3,1]",
 code:`def invertTree(root):
     if not root: return None
     root.left,root.right=invertTree(root.right),invertTree(root.left)
     return root`},
 {id:71,num:101,title:"Symmetric Tree",diff:"Easy",cat:"Binary Tree",hint:"二叉树是否轴对称",approach:"递归比较：左子树的左和右子树的右，左子树的右和右子树的左",complexity:"O(n) / O(h)",gotcha:"isMirror(left,right) 辅助函数",
+example:"Input: root=[1,2,2,3,4,4,3]\nOutput: true",
 code:`def isSymmetric(root):
     def mirror(l,r):
         if not l and not r: return True
@@ -848,6 +923,7 @@ code:`def isSymmetric(root):
         return mirror(l.left,r.right) and mirror(l.right,r.left)
     return mirror(root.left,root.right)`},
 {id:72,num:105,title:"Construct Binary Tree from Preorder and Inorder",diff:"Medium",cat:"Binary Tree",hint:"前序+中序构造二叉树",approach:"preorder[0]为根，在inorder找根的位置切分左右子树",complexity:"O(n) / O(n)",gotcha:"HashMap 预存 inorder 位置加速",
+example:"Input: preorder=[3,9,20,15,7], inorder=[9,3,15,20,7]\nOutput: tree rooted at 3",
 code:`def buildTree(preorder,inorder):
     idx={v:i for i,v in enumerate(inorder)}
     def build(pl,pr,il,ir):
@@ -860,6 +936,7 @@ code:`def buildTree(preorder,inorder):
         return root
     return build(0,len(preorder)-1,0,len(inorder)-1)`},
 {id:73,num:106,title:"Construct Binary Tree from Inorder and Postorder",diff:"Medium",cat:"Binary Tree",hint:"中序+后序构造二叉树",approach:"postorder[-1]为根，在inorder找切分点",complexity:"O(n) / O(n)",gotcha:"postorder 从右到左消耗，先建右子树",
+example:"Input: inorder=[9,3,15,20,7], postorder=[9,15,7,20,3]\nOutput: tree rooted at 3",
 code:`def buildTree(inorder,postorder):
     idx={v:i for i,v in enumerate(inorder)}
     def build(il,ir):
@@ -871,6 +948,7 @@ code:`def buildTree(inorder,postorder):
         return root
     return build(0,len(inorder)-1)`},
 {id:74,num:117,title:"Populating Next Right Pointers II",diff:"Medium",cat:"Binary Tree",hint:"填充每个节点的 next 右邻指针（非完美二叉树）",approach:"BFS层序，每层用 dummy prev 指针连接",complexity:"O(n) / O(1)（用已连接的next指针遍历）",gotcha:"O(1)空间用上一层的next指针遍历",
+example:"Input: root=[1,2,3,4,5,null,7]\nOutput: 2->3, 4->5->7->null",
 code:`def connect(root):
     cur=root
     while cur:
@@ -882,6 +960,7 @@ code:`def connect(root):
         cur=dummy.next
     return root`},
 {id:75,num:114,title:"Flatten Binary Tree to Linked List",diff:"Medium",cat:"Binary Tree",hint:"原地展平为前序链表",approach:"后序Morris展平或递归：右子树接到左子树末端",complexity:"O(n) / O(1)",gotcha:"Morris traversal O(1)空间",
+example:"Input: root=[1,2,5,3,4,null,6]\nOutput: 1->2->3->4->5->6",
 code:`def flatten(root):
     cur=root
     while cur:
@@ -892,11 +971,13 @@ code:`def flatten(root):
             cur.right=cur.left;cur.left=None
         cur=cur.right`},
 {id:76,num:112,title:"Path Sum",diff:"Easy",cat:"Binary Tree",hint:"是否有根到叶路径和等于target",approach:"递归：到叶节点时判断剩余target==0",complexity:"O(n) / O(h)",gotcha:"叶节点：left==null && right==null",
+example:"Input: root=[5,4,8,11,null,13,4], targetSum=22\nOutput: true",
 code:`def hasPathSum(root,target):
     if not root: return False
     if not root.left and not root.right: return root.val==target
     return hasPathSum(root.left,target-root.val) or hasPathSum(root.right,target-root.val)`},
 {id:77,num:129,title:"Sum Root to Leaf Numbers",diff:"Medium",cat:"Binary Tree",hint:"所有根到叶路径数字之和",approach:"DFS传递 cur=cur*10+node.val，叶节点累加",complexity:"O(n) / O(h)",gotcha:"只在叶节点累加",
+example:"Input: root=[1,2,3]\nOutput: 25  (12+13=25)",
 code:`def sumNumbers(root):
     def dfs(node,cur):
         if not node: return 0
@@ -905,6 +986,7 @@ code:`def sumNumbers(root):
         return dfs(node.left,cur)+dfs(node.right,cur)
     return dfs(root,0)`},
 {id:78,num:124,title:"Binary Tree Maximum Path Sum",diff:"Hard",cat:"Binary Tree",hint:"最大路径和（路径可不过根）",approach:"DFS返回单侧最大贡献，全局变量记录经过当前节点的最大",complexity:"O(n) / O(h)",gotcha:"贡献值为负时取0（不走该侧）",
+example:"Input: root=[-10,9,20,null,null,15,7]\nOutput: 42  (15+20+7)",
 code:`def maxPathSum(root):
     res=[root.val]
     def dfs(node):
@@ -915,6 +997,7 @@ code:`def maxPathSum(root):
         return node.val+max(l,r)
     dfs(root);return res[0]`},
 {id:79,num:173,title:"Binary Search Tree Iterator",diff:"Medium",cat:"Binary Tree",hint:"实现BST迭代器（中序）",approach:"栈模拟中序：hasNext O(1)，next O(1) amortized",complexity:"O(h) space",gotcha:"每次next()弹出后把右子树压栈",
+example:"Input: root=[7,3,15,null,null,9,20]\nnext()=3, next()=7, next()=9",
 code:`class BSTIterator:
     def __init__(self,root):
         self.stack=[];self._push(root)
@@ -924,6 +1007,7 @@ code:`class BSTIterator:
         node=self.stack.pop();self._push(node.right);return node.val
     def hasNext(self): return bool(self.stack)`},
 {id:80,num:222,title:"Count Complete Tree Nodes",diff:"Easy",cat:"Binary Tree",hint:"完全二叉树节点数",approach:"比较左右深度：相等则左子树满（2^h-1+1），否则右子树满",complexity:"O(log²n) / O(log n)",gotcha:"比暴力O(n)更优",
+example:"Input: root=[1,2,3,4,5,6]\nOutput: 6",
 code:`def countNodes(root):
     if not root: return 0
     l=r=root
@@ -933,6 +1017,7 @@ code:`def countNodes(root):
     if lh==rh: return (1<<lh)-1
     return 1+countNodes(root.left)+countNodes(root.right)`},
 {id:81,num:236,title:"Lowest Common Ancestor of Binary Tree",diff:"Medium",cat:"Binary Tree",hint:"找两节点的最近公共祖先",approach:"后序DFS：左右子树分别找p和q，都找到则当前节点为LCA",complexity:"O(n) / O(h)",gotcha:"若一侧返回null，LCA在另一侧",
+example:"Input: root=[3,5,1,6,2,0,8], p=5, q=1\nOutput: 3",
 code:`def lowestCommonAncestor(root,p,q):
     if not root or root==p or root==q: return root
     l=lowestCommonAncestor(root.left,p,q)
@@ -940,6 +1025,7 @@ code:`def lowestCommonAncestor(root,p,q):
     return root if l and r else l or r`},
 // ── Binary Tree BFS (4 problems) ──────────────────────────────────
 {id:82,num:199,title:"Binary Tree Right Side View",diff:"Medium",cat:"Binary Tree",hint:"右视图：每层最右节点",approach:"BFS每层取最后一个节点",complexity:"O(n) / O(n)",gotcha:"DFS也可：每层第一次访问（右先左）",
+example:"Input: root=[1,2,3,null,5,null,4]\nOutput: [1,3,4]",
 code:`from collections import deque
 def rightSideView(root):
     if not root: return []
@@ -952,6 +1038,7 @@ def rightSideView(root):
         res.append(node.val)
     return res`},
 {id:83,num:637,title:"Average of Levels in Binary Tree",diff:"Easy",cat:"Binary Tree",hint:"每层节点平均值",approach:"BFS层序遍历，每层求平均",complexity:"O(n) / O(n)",gotcha:"注意用float除",
+example:"Input: root=[3,9,20,null,null,15,7]\nOutput: [3.0,14.5,11.0]",
 code:`from collections import deque
 def averageOfLevels(root):
     res=[];q=deque([root])
@@ -964,6 +1051,7 @@ def averageOfLevels(root):
         res.append(sum(level)/len(level))
     return res`},
 {id:84,num:102,title:"Binary Tree Level Order Traversal",diff:"Medium",cat:"Binary Tree",hint:"层序遍历",approach:"BFS queue，每次处理一层",complexity:"O(n) / O(n)",gotcha:"经典BFS模板题",
+example:"Input: root=[3,9,20,null,null,15,7]\nOutput: [[3],[9,20],[15,7]]",
 code:`from collections import deque
 def levelOrder(root):
     if not root: return []
@@ -977,6 +1065,7 @@ def levelOrder(root):
         res.append(level)
     return res`},
 {id:85,num:103,title:"Binary Tree Zigzag Level Order Traversal",diff:"Medium",cat:"Binary Tree",hint:"锯齿形层序遍历",approach:"BFS+奇偶层reverse，或deque从不同端插入",complexity:"O(n) / O(n)",gotcha:"deque appendleft/append交替更优雅",
+example:"Input: root=[3,9,20,null,null,15,7]\nOutput: [[3],[20,9],[15,7]]",
 code:`from collections import deque
 def zigzagLevelOrder(root):
     if not root: return []
@@ -993,6 +1082,7 @@ def zigzagLevelOrder(root):
     return res`},
 // ── BST (3 problems) ──────────────────────────────────────────────
 {id:86,num:530,title:"Minimum Absolute Difference in BST",diff:"Easy",cat:"BST",hint:"BST中任意两节点最小绝对差",approach:"中序遍历（有序），比较相邻节点差",complexity:"O(n) / O(h)",gotcha:"中序遍历BST得到有序序列",
+example:"Input: root=[4,2,6,1,3]\nOutput: 1",
 code:`def getMinimumDifference(root):
     res=[float('inf')];prev=[None]
     def inorder(node):
@@ -1003,6 +1093,7 @@ code:`def getMinimumDifference(root):
         inorder(node.right)
     inorder(root);return res[0]`},
 {id:87,num:230,title:"Kth Smallest Element in a BST",diff:"Medium",cat:"BST",hint:"BST中第k小的元素",approach:"中序遍历BST（有序），数到第k个",complexity:"O(n) / O(h)",gotcha:"迭代写法避免递归栈",
+example:"Input: root=[3,1,4,null,2], k=1\nOutput: 1",
 code:`def kthSmallest(root,k):
     stack=[]
     while True:
@@ -1011,6 +1102,7 @@ code:`def kthSmallest(root,k):
         if k==0: return root.val
         root=root.right`},
 {id:88,num:98,title:"Validate Binary Search Tree",diff:"Medium",cat:"BST",hint:"验证是否为合法BST",approach:"递归传入(min,max)范围，每个节点必须在范围内",complexity:"O(n) / O(h)",gotcha:"不能只比较父子节点，要传递全局边界",
+example:"Input: root=[2,1,3]\nOutput: true",
 code:`def isValidBST(root):
     def valid(node,lo,hi):
         if not node: return True
@@ -1019,6 +1111,7 @@ code:`def isValidBST(root):
     return valid(root,float('-inf'),float('inf'))`},
 // ── Graph General (6 problems) ────────────────────────────────────
 {id:89,num:200,title:"Number of Islands",diff:"Medium",cat:"Graph",hint:"岛屿数量",approach:"DFS/BFS每次发现'1'就淹没整个岛（改为'0'）",complexity:"O(m*n) / O(m*n)",gotcha:"经典flood fill模板",
+example:"Input: grid=[[1,1,0],[1,1,0],[0,0,1]]\nOutput: 2",
 code:`def numIslands(grid):
     res=0
     def dfs(i,j):
@@ -1030,6 +1123,7 @@ code:`def numIslands(grid):
             if grid[i][j]=='1': res+=1;dfs(i,j)
     return res`},
 {id:90,num:130,title:"Surrounded Regions",diff:"Medium",cat:"Graph",hint:"被X包围的O全换成X",approach:"从边界的O出发DFS标记安全，最后翻转未标记的O",complexity:"O(m*n) / O(m*n)",gotcha:"边界出发的O不会被包围",
+example:"Input: board has O surrounded by X\nOutput: all surrounded O become X",
 code:`def solve(board):
     m,n=len(board),len(board[0])
     def dfs(i,j):
@@ -1044,6 +1138,7 @@ code:`def solve(board):
             if board[i][j]=='O': board[i][j]='X'
             elif board[i][j]=='S': board[i][j]='O'`},
 {id:91,num:133,title:"Clone Graph",diff:"Medium",cat:"Graph",hint:"深拷贝无向图",approach:"DFS+HashMap old→new，避免重复克隆（处理环）",complexity:"O(V+E) / O(V)",gotcha:"HashMap在递归前先建立映射防止循环",
+example:"Input: node val=1, neighbors=[2,4]\nOutput: deep copy",
 code:`def cloneGraph(node):
     if not node: return None
     mp={}
@@ -1054,6 +1149,7 @@ code:`def cloneGraph(node):
         return clone
     return dfs(node)`},
 {id:92,num:399,title:"Evaluate Division",diff:"Medium",cat:"Graph",hint:"方程组求值（除法）",approach:"建权重图（双向，a/b=k, b/a=1/k），BFS找路径乘积",complexity:"O(E*Q) / O(E+V)",gotcha:"有向图要建双向边",
+example:"Input: eq=[[a,b],[b,c]], vals=[2,3], q=[[a,c]]\nOutput: [6.0]",
 code:`from collections import defaultdict,deque
 def calcEquation(equations,values,queries):
     graph=defaultdict(dict)
@@ -1070,6 +1166,7 @@ def calcEquation(equations,values,queries):
         return -1.0
     return [bfs(s,d) for s,d in queries]`},
 {id:93,num:207,title:"Course Schedule",diff:"Medium",cat:"Graph",hint:"课程表是否有环",approach:"Kahn's拓扑排序（BFS），indegree=0加入队列",complexity:"O(V+E) / O(V+E)",gotcha:"最后检查所有节点是否都出队",
+example:"Input: n=2, prereqs=[[1,0]]\nOutput: true",
 code:`from collections import deque
 def canFinish(n,prereqs):
     g=[[] for _ in range(n)];ind=[0]*n
@@ -1082,6 +1179,7 @@ def canFinish(n,prereqs):
             if ind[nb]==0: q.append(nb)
     return cnt==n`},
 {id:94,num:210,title:"Course Schedule II",diff:"Medium",cat:"Graph",hint:"返回拓扑排序序列",approach:"Kahn's算法，记录出队顺序",complexity:"O(V+E) / O(V+E)",gotcha:"最后检查是否所有节点出队（有无环）",
+example:"Input: n=4, prereqs=[[1,0],[2,0],[3,1],[3,2]]\nOutput: [0,2,1,3]",
 code:`from collections import deque
 def findOrder(n,prereqs):
     g=[[] for _ in range(n)];ind=[0]*n
@@ -1095,6 +1193,7 @@ def findOrder(n,prereqs):
     return res if len(res)==n else []`},
 // ── Graph BFS (3 problems) ────────────────────────────────────────
 {id:95,num:909,title:"Snakes and Ladders",diff:"Medium",cat:"Graph",hint:"蛇梯棋最少步数",approach:"BFS，注意棋盘坐标转换（从左下角交替方向）",complexity:"O(n²) / O(n²)",gotcha:"坐标转换：行从下往上，奇数行从左往右，偶数行从右往左",
+example:"Input: 6x6 board with snakes/ladders\nOutput: min dice throws to reach end",
 code:`from collections import deque
 def snakesAndLadders(board):
     n=len(board)
@@ -1114,6 +1213,7 @@ def snakesAndLadders(board):
             if ns not in visited: visited.add(ns);q.append((ns,steps+1))
     return -1`},
 {id:96,num:433,title:"Minimum Genetic Mutation",diff:"Medium",cat:"Graph",hint:"基因序列最短变换步数",approach:"BFS，每步改变一个字符，目标在bank中",complexity:"O(n*8*4) / O(n)",gotcha:"与Word Ladder同类型",
+example:"Input: startGene=AACCGGTT, endGene=AACCGGTA, bank=[AACCGGTA]\nOutput: 1",
 code:`from collections import deque
 def minMutation(startGene,endGene,bank):
     bank=set(bank)
@@ -1129,6 +1229,7 @@ def minMutation(startGene,endGene,bank):
                     visited.add(mut);q.append((mut,steps+1))
     return -1`},
 {id:97,num:127,title:"Word Ladder",diff:"Hard",cat:"Graph",hint:"单词变换最短路径",approach:"BFS，每次替换一个字母找邻居；双向BFS优化",complexity:"O(M²*N) / O(M²*N)",gotcha:"BFS保证最短；26字母枚举",
+example:"Input: begin=hit, end=cog, wordList=[hot,dot,dog,lot,log,cog]\nOutput: 5",
 code:`from collections import deque
 def ladderLength(beginWord,endWord,wordList):
     wordSet=set(wordList)
@@ -1145,6 +1246,7 @@ def ladderLength(beginWord,endWord,wordList):
     return 0`},
 // ── Trie (3 problems) ─────────────────────────────────────────────
 {id:98,num:208,title:"Implement Trie (Prefix Tree)",diff:"Medium",cat:"Trie",hint:"实现字典树：insert/search/startsWith",approach:"每个节点存 children dict 和 is_end 标记",complexity:"O(m) per op / O(m*n) space",gotcha:"startsWith 和 search 的区别：is_end",
+example:"Input: insert(apple), search(apple), startsWith(app)\nOutput: true, true",
 code:`class TrieNode:
     def __init__(self): self.children={};self.is_end=False
 class Trie:
@@ -1168,6 +1270,7 @@ class Trie:
             cur=cur.children[c]
         return True`},
 {id:99,num:211,title:"Design Add and Search Words Data Structure",diff:"Medium",cat:"Trie",hint:"支持通配符'.'的单词搜索",approach:"Trie+遇'.'时递归搜索所有子节点",complexity:"O(m) insert, O(26^m) worst search / O(m*n)",gotcha:"'.'通配符要遍历所有子节点",
+example:"Input: addWord(bad), search(.ad)\nOutput: true",
 code:`class WordDictionary:
     def __init__(self): self.children={};self.is_end=False
     def addWord(self,word):
@@ -1185,6 +1288,7 @@ code:`class WordDictionary:
             cur=cur.children[c]
         return cur.is_end`},
 {id:100,num:212,title:"Word Search II",diff:"Hard",cat:"Trie",hint:"矩阵中找出现的所有单词",approach:"构建 Trie，DFS+Trie剪枝；找到单词时从Trie删除防重复",complexity:"O(m*n*4^L) / O(W*L)",gotcha:"找到单词后从 Trie 删除该路径，大幅剪枝",
+example:"Input: board, words=[oath,eat]\nOutput: [eat,oath]",
 code:`def findWords(board,words):
     root={}
     for w in words:
@@ -1207,6 +1311,7 @@ code:`def findWords(board,words):
     return res`},
 // ── Backtracking (7 problems) ─────────────────────────────────────
 {id:101,num:17,title:"Letter Combinations of Phone Number",diff:"Medium",cat:"Backtracking",hint:"电话号码字母组合",approach:"回溯，每层遍历当前数字对应的字母",complexity:"O(4^n * n) / O(n)",gotcha:"空输入返回[]",
+example:"Input: digits=\"23\"\nOutput: [ad,ae,af,bd,be,bf,cd,ce,cf]",
 code:`def letterCombinations(digits):
     if not digits: return []
     mp={'2':'abc','3':'def','4':'ghi','5':'jkl','6':'mno','7':'pqrs','8':'tuv','9':'wxyz'}
@@ -1216,6 +1321,7 @@ code:`def letterCombinations(digits):
         for c in mp[digits[i]]: bt(i+1,path+c)
     bt(0,'');return res`},
 {id:102,num:77,title:"Combinations",diff:"Medium",cat:"Backtracking",hint:"从n中选k个数的所有组合",approach:"回溯，剪枝：i<=n-(k-len(cur))+1",complexity:"O(C(n,k)*k) / O(k)",gotcha:"剪枝条件重要",
+example:"Input: n=4, k=2\nOutput: [[1,2],[1,3],[1,4],[2,3],[2,4],[3,4]]",
 code:`def combine(n,k):
     res=[]
     def bt(start,path):
@@ -1224,6 +1330,7 @@ code:`def combine(n,k):
             path.append(i);bt(i+1,path);path.pop()
     bt(1,[]);return res`},
 {id:103,num:46,title:"Permutations",diff:"Medium",cat:"Backtracking",hint:"全排列",approach:"回溯用 used 数组标记，或 swap 法",complexity:"O(n!*n) / O(n)",gotcha:"swap法更省空间",
+example:"Input: nums=[1,2,3]\nOutput: [[1,2,3],[1,3,2],[2,1,3],...]",
 code:`def permute(nums):
     res=[]
     def bt(path,used):
@@ -1232,6 +1339,7 @@ code:`def permute(nums):
             if not used[i]: used[i]=True;path.append(n);bt(path,used);path.pop();used[i]=False
     bt([],[False]*len(nums));return res`},
 {id:104,num:39,title:"Combination Sum",diff:"Medium",cat:"Backtracking",hint:"可重复选数字，凑 target",approach:"回溯从 start 开始，target 减到 0 时记录",complexity:"O(N^(T/M)) / O(T/M)",gotcha:"从 start 而非 0 开始避免重复组合",
+example:"Input: candidates=[2,3,6,7], target=7\nOutput: [[2,2,3],[7]]",
 code:`def combinationSum(candidates,target):
     res=[]
     def bt(start,path,rem):
@@ -1241,6 +1349,7 @@ code:`def combinationSum(candidates,target):
             path.append(candidates[i]);bt(i,path,rem-candidates[i]);path.pop()
     candidates.sort();bt(0,[],target);return res`},
 {id:105,num:51,title:"N-Queens",diff:"Hard",cat:"Backtracking",hint:"N皇后问题，返回所有解",approach:"回溯，用三个set标记列、正对角、反对角",complexity:"O(n!) / O(n)",gotcha:"对角线：row-col 和 row+col 唯一标识",
+example:"Input: n=4\nOutput: 2 valid solutions",
 code:`def solveNQueens(n):
     cols=set();pos_d=set();neg_d=set()
     board=[['.']*n for _ in range(n)];res=[]
@@ -1253,6 +1362,7 @@ code:`def solveNQueens(n):
             cols.discard(c);neg_d.discard(r-c);pos_d.discard(r+c)
     bt(0);return res`},
 {id:106,num:22,title:"Generate Parentheses",diff:"Medium",cat:"Backtracking",hint:"生成所有合法括号组合",approach:"回溯：open<n可加'('，close<open可加')'",complexity:"O(Catalan(n)) / O(n)",gotcha:"剪枝条件：open<=n, close<=open",
+example:"Input: n=3\nOutput: [((())), (()()),  (())(), ()(()),  ()()()]",
 code:`def generateParenthesis(n):
     res=[]
     def bt(s,o,c):
@@ -1261,6 +1371,7 @@ code:`def generateParenthesis(n):
         if c<o: bt(s+')',o,c+1)
     bt('',0,0);return res`},
 {id:107,num:79,title:"Word Search",diff:"Medium",cat:"Backtracking",hint:"矩阵中是否存在单词路径",approach:"DFS+回溯，修改原地标记（'#'），回溯时恢复",complexity:"O(m*n*4^L) / O(L)",gotcha:"访问标记修改字符，回溯时还原",
+example:"Input: board=ABCE/SFCS/ADEE, word=ABCCED\nOutput: true",
 code:`def exist(board,word):
     m,n=len(board),len(board[0])
     def dfs(i,j,k):
@@ -1272,6 +1383,7 @@ code:`def exist(board,word):
     return any(dfs(i,j,0) for i in range(m) for j in range(n))`},
 // ── Divide & Conquer (4 problems) ─────────────────────────────────
 {id:108,num:108,title:"Convert Sorted Array to BST",diff:"Easy",cat:"Divide&Conquer",hint:"有序数组转平衡BST",approach:"取中点为根，递归构建左右子树",complexity:"O(n) / O(log n)",gotcha:"每次取 mid=(l+r)//2",
+example:"Input: nums=[-10,-3,0,5,9]\nOutput: balanced BST height=3",
 code:`def sortedArrayToBST(nums):
     def build(l,r):
         if l>r: return None
@@ -1282,6 +1394,7 @@ code:`def sortedArrayToBST(nums):
         return node
     return build(0,len(nums)-1)`},
 {id:109,num:148,title:"Sort List",diff:"Medium",cat:"Divide&Conquer",hint:"O(n log n)时间O(1)空间排序链表",approach:"归并排序：快慢指针找中点，分两半递归排序后合并",complexity:"O(n log n) / O(log n) 递归栈",gotcha:"找中点后断开（slow.next=None）",
+example:"Input: head=[4,2,1,3]\nOutput: [1,2,3,4]",
 code:`def sortList(head):
     if not head or not head.next: return head
     slow=head;fast=head.next
@@ -1296,6 +1409,7 @@ code:`def sortList(head):
     cur.next=l or r
     return dummy.next`},
 {id:110,num:427,title:"Construct Quad Tree",diff:"Medium",cat:"Divide&Conquer",hint:"构建四叉树",approach:"若当前区域全0或全1则叶节点，否则四分递归",complexity:"O(n² log n) / O(log n)",gotcha:"检查全同值用sum快速判断",
+example:"Input: grid=[[0,1],[1,0]]\nOutput: non-leaf node with 4 leaf children",
 code:`def construct(grid):
     def build(r,c,size):
         total=sum(grid[r+i][c+j] for i in range(size) for j in range(size))
@@ -1307,6 +1421,7 @@ code:`def construct(grid):
         return node
     return build(0,0,len(grid))`},
 {id:111,num:23,title:"Merge k Sorted Lists",diff:"Hard",cat:"Divide&Conquer",hint:"合并k个有序链表",approach:"min-heap：(val,i,node)，每次取最小后把其next加入堆",complexity:"O(n log k) / O(k)",gotcha:"Python heapq 需要 tiebreaker，加 id(node)",
+example:"Input: lists=[[1,4,5],[1,3,4],[2,6]]\nOutput: [1,1,2,3,4,4,5,6]",
 code:`import heapq
 def mergeKLists(lists):
     heap=[]
@@ -1320,11 +1435,13 @@ def mergeKLists(lists):
     return dummy.next`},
 // ── Kadane's Algorithm (2 problems) ───────────────────────────────
 {id:112,num:53,title:"Maximum Subarray",diff:"Medium",cat:"Kadane",hint:"最大连续子数组和",approach:"Kadane：cur=max(num, cur+num)，全局维护max",complexity:"O(n) / O(1)",gotcha:"cur为负时重置为当前值（不是0）",
+example:"Input: nums=[-2,1,-3,4,-1,2,1,-5,4]\nOutput: 6  ([4,-1,2,1])",
 code:`def maxSubArray(nums):
     cur=res=nums[0]
     for n in nums[1:]: cur=max(n,cur+n);res=max(res,cur)
     return res`},
 {id:113,num:918,title:"Maximum Sum Circular Subarray",diff:"Medium",cat:"Kadane",hint:"环形数组最大连续子数组和",approach:"max(普通Kadane结果, 总和-最小子数组和)；全负时返回普通结果",complexity:"O(n) / O(1)",gotcha:"全负情况特判：min_sum==total时说明全部为负",
+example:"Input: nums=[5,-3,5]\nOutput: 10  (circular: 5+5)",
 code:`def maxSubarraySumCircular(nums):
     total=sum(nums)
     max_sum=cur_max=nums[0]
@@ -1335,6 +1452,7 @@ code:`def maxSubarraySumCircular(nums):
     return max(max_sum,total-min_sum) if max_sum>0 else max_sum`},
 // ── Binary Search (7 problems) ────────────────────────────────────
 {id:114,num:35,title:"Search Insert Position",diff:"Easy",cat:"Binary Search",hint:"有序数组中找插入位置",approach:"标准二分，找第一个>=target的位置",complexity:"O(log n) / O(1)",gotcha:"返回 left 即为插入位置",
+example:"Input: nums=[1,3,5,6], target=5\nOutput: 2",
 code:`def searchInsert(nums,target):
     l,r=0,len(nums)
     while l<r:
@@ -1343,6 +1461,7 @@ code:`def searchInsert(nums,target):
         else: r=mid
     return l`},
 {id:115,num:74,title:"Search a 2D Matrix",diff:"Medium",cat:"Binary Search",hint:"行列有序矩阵搜索",approach:"把矩阵看成展开的一维有序数组，mid//n, mid%n",complexity:"O(log(m*n)) / O(1)",gotcha:"不要用双二分（多一个log）",
+example:"Input: matrix=[[1,3,5],[10,11,16],[23,30,34]], target=3\nOutput: true",
 code:`def searchMatrix(matrix,target):
     m,n=len(matrix),len(matrix[0]);l,r=0,m*n-1
     while l<=r:
@@ -1352,6 +1471,7 @@ code:`def searchMatrix(matrix,target):
         else: r=mid-1
     return False`},
 {id:116,num:162,title:"Find Peak Element",diff:"Medium",cat:"Binary Search",hint:"找峰值（比两侧都大）",approach:"二分：若mid<mid+1，峰值在右半；否则在左半或就是mid",complexity:"O(log n) / O(1)",gotcha:"任意一个峰值即可",
+example:"Input: nums=[1,2,3,1]\nOutput: 2",
 code:`def findPeakElement(nums):
     l,r=0,len(nums)-1
     while l<r:
@@ -1360,6 +1480,7 @@ code:`def findPeakElement(nums):
         else: r=mid
     return l`},
 {id:117,num:33,title:"Search in Rotated Sorted Array",diff:"Medium",cat:"Binary Search",hint:"旋转数组搜索",approach:"判断哪半边有序，再判target在哪侧",complexity:"O(log n) / O(1)",gotcha:"先确定有序半段，再判target是否在其中",
+example:"Input: nums=[4,5,6,7,0,1,2], target=0\nOutput: 4",
 code:`def search(nums,target):
     l,r=0,len(nums)-1
     while l<=r:
@@ -1373,6 +1494,7 @@ code:`def search(nums,target):
             else: r=mid-1
     return -1`},
 {id:118,num:34,title:"Find First and Last Position",diff:"Medium",cat:"Binary Search",hint:"有序数组中找目标值范围",approach:"两次二分：找左边界和右边界",complexity:"O(log n) / O(1)",gotcha:"findLeft 和 findRight 模板要背熟",
+example:"Input: nums=[5,7,7,8,8,10], target=8\nOutput: [3,4]",
 code:`def searchRange(nums,target):
     def find(left):
         l,r=0,len(nums)-1;idx=-1
@@ -1387,6 +1509,7 @@ code:`def searchRange(nums,target):
         return idx
     return [find(True),find(False)]`},
 {id:119,num:153,title:"Find Minimum in Rotated Sorted Array",diff:"Medium",cat:"Binary Search",hint:"旋转数组找最小值",approach:"nums[mid]>nums[right]时最小在右半，否则在左半",complexity:"O(log n) / O(1)",gotcha:"比较mid和right（不是left）",
+example:"Input: nums=[3,4,5,1,2]\nOutput: 1",
 code:`def findMin(nums):
     l,r=0,len(nums)-1
     while l<r:
@@ -1395,6 +1518,7 @@ code:`def findMin(nums):
         else: r=mid
     return nums[l]`},
 {id:120,num:4,title:"Median of Two Sorted Arrays",diff:"Hard",cat:"Binary Search",hint:"两有序数组找中位数",approach:"在较短数组上二分partition，确保左半总元素数=(m+n+1)//2",complexity:"O(log(min(m,n))) / O(1)",gotcha:"边界处理：maxLeft<=minRight",
+example:"Input: nums1=[1,2], nums2=[3,4]\nOutput: 2.5",
 code:`def findMedianSortedArrays(nums1,nums2):
     A,B=nums1,nums2
     if len(A)>len(B): A,B=B,A
@@ -1413,6 +1537,7 @@ code:`def findMedianSortedArrays(nums1,nums2):
         else: lo=i+1`},
 // ── Heap (4 problems) ─────────────────────────────────────────────
 {id:121,num:215,title:"Kth Largest Element",diff:"Medium",cat:"Heap",hint:"第k大的元素",approach:"min-heap维护大小为k的堆，heap[0]即为答案",complexity:"O(n log k) / O(k)",gotcha:"min-heap size k，push后若size>k则heappop",
+example:"Input: nums=[3,2,1,5,6,4], k=2\nOutput: 5",
 code:`import heapq
 def findKthLargest(nums,k):
     heap=[]
@@ -1421,6 +1546,7 @@ def findKthLargest(nums,k):
         if len(heap)>k: heapq.heappop(heap)
     return heap[0]`},
 {id:122,num:502,title:"IPO",diff:"Hard",cat:"Heap",hint:"最多k个项目，最大化资本",approach:"按capital排序，max-heap存可做项目profit，每次取最大profit",complexity:"O(n log n) / O(n)",gotcha:"贪心正确性：每次选最优，全局最优",
+example:"Input: k=2, w=0, profits=[1,2,3], capital=[0,1,1]\nOutput: 4",
 code:`import heapq
 def findMaximizedCapital(k,w,profits,capital):
     projects=sorted(zip(capital,profits))
@@ -1432,6 +1558,7 @@ def findMaximizedCapital(k,w,profits,capital):
         w-=heapq.heappop(available)
     return w`},
 {id:123,num:373,title:"Find K Pairs with Smallest Sums",diff:"Medium",cat:"Heap",hint:"两数组各取一个数，找k个最小和对",approach:"min-heap初始放(nums1[i]+nums2[0],i,0)，每次pop后推(i,j+1)",complexity:"O(k log k) / O(k)",gotcha:"只初始化nums1前k个配nums2[0]",
+example:"Input: nums1=[1,7,11], nums2=[2,4,6], k=3\nOutput: [[1,2],[1,4],[1,6]]",
 code:`import heapq
 def kSmallestPairs(nums1,nums2,k):
     heap=[(nums1[i]+nums2[0],i,0) for i in range(min(k,len(nums1)))]
@@ -1442,6 +1569,7 @@ def kSmallestPairs(nums1,nums2,k):
         if j+1<len(nums2): heapq.heappush(heap,(nums1[i]+nums2[j+1],i,j+1))
     return res`},
 {id:124,num:295,title:"Find Median from Data Stream",diff:"Hard",cat:"Heap",hint:"动态数据流中位数",approach:"max-heap存小半部分，min-heap存大半部分，平衡两堆大小",complexity:"O(log n) addNum, O(1) findMedian / O(n)",gotcha:"Python用负数模拟max-heap",
+example:"Input: addNum(1), addNum(2), findMedian()\nOutput: 1.5",
 code:`import heapq
 class MedianFinder:
     def __init__(self): self.small=[];self.large=[]
@@ -1458,23 +1586,28 @@ class MedianFinder:
         return (-self.small[0]+self.large[0])/2`},
 // ── Bit Manipulation (6 problems) ────────────────────────────────
 {id:125,num:67,title:"Add Binary",diff:"Easy",cat:"Bit",hint:"两个二进制字符串相加",approach:"从右到左模拟加法，维护carry",complexity:"O(max(m,n)) / O(max(m,n))",gotcha:"Python直接 bin(int(a,2)+int(b,2))[2:]",
+example:"Input: a=\"11\", b=\"1\"\nOutput: \"100\"",
 code:`def addBinary(a,b): return bin(int(a,2)+int(b,2))[2:]`},
 {id:126,num:190,title:"Reverse Bits",diff:"Easy",cat:"Bit",hint:"反转32位无符号整数的二进制位",approach:"逐位取末尾放到结果，循环32次",complexity:"O(1) / O(1)",gotcha:"Python整数无32位限制，需手动处理",
+example:"Input: n=43261596\nOutput: 964176192",
 code:`def reverseBits(n):
     res=0
     for _ in range(32): res=(res<<1)|(n&1);n>>=1
     return res`},
 {id:127,num:191,title:"Number of 1 Bits",diff:"Easy",cat:"Bit",hint:"计算32位整数中1的个数",approach:"n&(n-1) 消去最右侧1，计数",complexity:"O(k) k=1的个数 / O(1)",gotcha:"n&(n-1)技巧：消去最低位1",
+example:"Input: n=11 (binary 1011)\nOutput: 3",
 code:`def hammingWeight(n):
     cnt=0
     while n: n&=n-1;cnt+=1
     return cnt`},
 {id:128,num:136,title:"Single Number",diff:"Easy",cat:"Bit",hint:"只出现一次的数字（其余出现两次）",approach:"XOR所有数，a^a=0，0^b=b",complexity:"O(n) / O(1)",gotcha:"XOR交换律满足顺序无关",
+example:"Input: nums=[4,1,2,1,2]\nOutput: 4",
 code:`def singleNumber(nums):
     res=0
     for n in nums: res^=n
     return res`},
 {id:129,num:137,title:"Single Number II",diff:"Medium",cat:"Bit",hint:"只出现一次的数字（其余出现三次）",approach:"按位统计，每位对3取模，剩余就是答案",complexity:"O(n) / O(1)",gotcha:"位运算状态机：ones,twos",
+example:"Input: nums=[2,2,3,2]\nOutput: 3",
 code:`def singleNumber(nums):
     ones=twos=0
     for n in nums:
@@ -1482,41 +1615,48 @@ code:`def singleNumber(nums):
         twos=(twos^n)&~ones
     return ones`},
 {id:130,num:201,title:"Bitwise AND of Numbers Range",diff:"Medium",cat:"Bit",hint:"[left,right]范围内所有数的按位与",approach:"找left和right的公共前缀（共同左移位数）",complexity:"O(log n) / O(1)",gotcha:"不断右移直到left==right，记录位移数",
+example:"Input: left=5, right=7\nOutput: 4",
 code:`def rangeBitwiseAnd(left,right):
     shift=0
     while left!=right: left>>=1;right>>=1;shift+=1
     return left<<shift`},
 // ── Math (3 problems) ─────────────────────────────────────────────
 {id:131,num:9,title:"Palindrome Number",diff:"Easy",cat:"Math",hint:"整数是否是回文数",approach:"反转后半部分，与前半比较；或转字符串",complexity:"O(log n) / O(1)",gotcha:"负数不是回文；末尾为0但非0的不是",
+example:"Input: x=121\nOutput: true",
 code:`def isPalindrome(x):
     if x<0 or (x%10==0 and x!=0): return False
     rev=0
     while x>rev: rev=rev*10+x%10;x//=10
     return x==rev or x==rev//10`},
 {id:132,num:66,title:"Plus One",diff:"Easy",cat:"Math",hint:"数组表示整数加1",approach:"从末位处理进位",complexity:"O(n) / O(1)",gotcha:"全9时需要在前面加1",
+example:"Input: digits=[1,2,3]\nOutput: [1,2,4]",
 code:`def plusOne(digits):
     for i in range(len(digits)-1,-1,-1):
         if digits[i]<9: digits[i]+=1;return digits
         digits[i]=0
     return [1]+digits`},
 {id:133,num:172,title:"Factorial Trailing Zeroes",diff:"Medium",cat:"Math",hint:"n!末尾零的个数",approach:"统计5的因子个数：n//5 + n//25 + n//125...",complexity:"O(log n) / O(1)",gotcha:"每个5贡献一个0，但25贡献两个，以此类推",
+example:"Input: n=25\nOutput: 6",
 code:`def trailingZeroes(n):
     res=0
     while n>=5: n//=5;res+=n
     return res`},
 // ── 1D DP (12 problems) ───────────────────────────────────────────
 {id:134,num:70,title:"Climbing Stairs",diff:"Easy",cat:"1D DP",hint:"斐波那契变形",approach:"dp[i]=dp[i-1]+dp[i-2]，空间优化用两变量",complexity:"O(n) / O(1)",gotcha:"dp[1]=1, dp[2]=2",
+example:"Input: n=3\nOutput: 3  (1+1+1, 1+2, 2+1)",
 code:`def climbStairs(n):
     if n<=2: return n
     a,b=1,2
     for _ in range(3,n+1): a,b=b,a+b
     return b`},
 {id:135,num:198,title:"House Robber",diff:"Medium",cat:"1D DP",hint:"不相邻的最大和",approach:"dp[i]=max(dp[i-1], dp[i-2]+nums[i])，只用两变量",complexity:"O(n) / O(1)",gotcha:"只需两个变量",
+example:"Input: nums=[2,7,9,3,1]\nOutput: 12  (2+9+1)",
 code:`def rob(nums):
     a=b=0
     for n in nums: a,b=b,max(b,a+n)
     return b`},
 {id:136,num:139,title:"Word Break",diff:"Medium",cat:"1D DP",hint:"字符串能否被字典中单词拼出",approach:"dp[i]=s[:i]能否被拼出，枚举分割点",complexity:"O(n²*m) / O(n)",gotcha:"wordDict转set加速查找",
+example:"Input: s=\"leetcode\", wordDict=[\"leet\",\"code\"]\nOutput: true",
 code:`def wordBreak(s,wordDict):
     ws=set(wordDict);dp=[False]*(len(s)+1);dp[0]=True
     for i in range(1,len(s)+1):
@@ -1524,6 +1664,7 @@ code:`def wordBreak(s,wordDict):
             if dp[j] and s[j:i] in ws: dp[i]=True;break
     return dp[-1]`},
 {id:137,num:322,title:"Coin Change",diff:"Medium",cat:"1D DP",hint:"凑成amount的最少硬币数",approach:"dp[i]=min(dp[i-c]+1 for c in coins)，初始化inf",complexity:"O(n*amount) / O(amount)",gotcha:"结果为inf时返回-1",
+example:"Input: coins=[1,5,11], amount=15\nOutput: 3  (5+5+5)",
 code:`def coinChange(coins,amount):
     dp=[float('inf')]*(amount+1);dp[0]=0
     for i in range(1,amount+1):
@@ -1531,6 +1672,7 @@ code:`def coinChange(coins,amount):
             if c<=i: dp[i]=min(dp[i],dp[i-c]+1)
     return dp[amount] if dp[amount]!=float('inf') else -1`},
 {id:138,num:300,title:"Longest Increasing Subsequence",diff:"Medium",cat:"1D DP",hint:"最长递增子序列",approach:"O(n log n) patience sorting，bisect_left找插入位置",complexity:"O(n log n) / O(n)",gotcha:"tails数组长度即为LIS长度",
+example:"Input: nums=[10,9,2,5,3,7,101,18]\nOutput: 4  ([2,3,7,101])",
 code:`from bisect import bisect_left
 def lengthOfLIS(nums):
     tails=[]
@@ -1540,6 +1682,7 @@ def lengthOfLIS(nums):
         else: tails[i]=n
     return len(tails)`},
 {id:139,num:152,title:"Maximum Product Subarray",diff:"Medium",cat:"1D DP",hint:"最大连续子数组乘积",approach:"同时维护当前最大和最小乘积（负数翻转）",complexity:"O(n) / O(1)",gotcha:"负数会使max变min，同时维护两者",
+example:"Input: nums=[2,3,-2,4]\nOutput: 6  ([2,3])",
 code:`def maxProduct(nums):
     res=mx=mn=nums[0]
     for n in nums[1:]:
@@ -1547,6 +1690,7 @@ code:`def maxProduct(nums):
         res=max(res,mx)
     return res`},
 {id:140,num:416,title:"Partition Equal Subset Sum",diff:"Medium",cat:"1D DP",hint:"能否分成两个和相等的子集",approach:"0/1背包：dp[j]=dp[j] or dp[j-n]，从右往左",complexity:"O(n*sum) / O(sum)",gotcha:"如果总和为奇数直接返回False",
+example:"Input: nums=[1,5,11,5]\nOutput: true",
 code:`def canPartition(nums):
     total=sum(nums)
     if total%2: return False
@@ -1554,6 +1698,7 @@ code:`def canPartition(nums):
     for n in nums: dp|={j+n for j in dp if j+n<=target}
     return target in dp`},
 {id:141,num:279,title:"Perfect Squares",diff:"Medium",cat:"1D DP",hint:"最少完全平方数凑成n",approach:"dp[i]=min(dp[i-j*j]+1)，类似coin change",complexity:"O(n*sqrt(n)) / O(n)",gotcha:"预生成平方数列表",
+example:"Input: n=12\nOutput: 3  (4+4+4)",
 code:`def numSquares(n):
     dp=[float('inf')]*(n+1);dp[0]=0
     for i in range(1,n+1):
@@ -1561,6 +1706,7 @@ code:`def numSquares(n):
         while j*j<=i: dp[i]=min(dp[i],dp[i-j*j]+1);j+=1
     return dp[n]`},
 {id:142,num:91,title:"Decode Ways",diff:"Medium",cat:"1D DP",hint:"数字字符串的解码方案数",approach:"dp[i]=单字符合法*dp[i-1]+双字符合法*dp[i-2]",complexity:"O(n) / O(1)",gotcha:"'0'单独无法解码；'06'双字符无法解码",
+example:"Input: s=\"226\"\nOutput: 3",
 code:`def numDecodings(s):
     n=len(s);a,b=1,(0 if s[0]=='0' else 1)
     for i in range(1,n):
@@ -1571,12 +1717,14 @@ code:`def numDecodings(s):
         a,b=b,cur
     return b`},
 {id:143,num:518,title:"Coin Change II",diff:"Medium",cat:"1D DP",hint:"凑成amount的方案数（完全背包）",approach:"完全背包：从左往右遍历金额",complexity:"O(n*amount) / O(amount)",gotcha:"与coin change不同：外层循环coins，内层amount（完全背包）",
+example:"Input: amount=5, coins=[1,2,5]\nOutput: 4",
 code:`def change(amount,coins):
     dp=[0]*(amount+1);dp[0]=1
     for c in coins:
         for i in range(c,amount+1): dp[i]+=dp[i-c]
     return dp[amount]`},
 {id:144,num:377,title:"Combination Sum IV",diff:"Medium",cat:"1D DP",hint:"用数组中数字组成target的排列数",approach:"dp[i]+=dp[i-n] for n in nums，外层循环target（排列不同于组合）",complexity:"O(target*n) / O(target)",gotcha:"外层循环target内层循环nums（顺序重要）",
+example:"Input: nums=[1,2,3], target=4\nOutput: 7",
 code:`def combinationSum4(nums,target):
     dp=[0]*(target+1);dp[0]=1
     for i in range(1,target+1):
@@ -1584,6 +1732,7 @@ code:`def combinationSum4(nums,target):
             if i>=n: dp[i]+=dp[i-n]
     return dp[target]`},
 {id:145,num:5,title:"Longest Palindromic Substring",diff:"Medium",cat:"1D DP",hint:"最长回文子串",approach:"中心扩展（奇偶两种情况）O(n²)时间O(1)空间",complexity:"O(n²) / O(1)",gotcha:"要处理奇数和偶数长度两种中心",
+example:"Input: s=\"babad\"\nOutput: \"bab\"",
 code:`def longestPalindrome(s):
     res=""
     def expand(l,r):
@@ -1596,12 +1745,14 @@ code:`def longestPalindrome(s):
     return res`},
 // ── Multidimensional DP (9 problems) ─────────────────────────────
 {id:146,num:120,title:"Triangle",diff:"Medium",cat:"Multidimensional DP",hint:"三角形最小路径和（从顶到底）",approach:"自底向上：dp[j]=min(dp[j],dp[j+1])+row[j]",complexity:"O(n²) / O(n)",gotcha:"自底向上不需要额外空间",
+example:"Input: triangle=[[2],[3,4],[6,5,7],[4,1,8,3]]\nOutput: 11  (2+3+5+1)",
 code:`def minimumTotal(triangle):
     dp=triangle[-1][:]
     for row in triangle[-2::-1]:
         for j in range(len(row)): dp[j]=min(dp[j],dp[j+1])+row[j]
     return dp[0]`},
 {id:147,num:64,title:"Minimum Path Sum",diff:"Medium",cat:"Multidimensional DP",hint:"矩阵左上到右下最小路径和",approach:"dp[i][j]=min(dp[i-1][j],dp[i][j-1])+grid[i][j]",complexity:"O(m*n) / O(1)（原地）",gotcha:"可以原地修改grid",
+example:"Input: grid=[[1,3,1],[1,5,1],[4,2,1]]\nOutput: 7",
 code:`def minPathSum(grid):
     m,n=len(grid),len(grid[0])
     for i in range(m):
@@ -1612,6 +1763,7 @@ code:`def minPathSum(grid):
             else: grid[i][j]+=min(grid[i-1][j],grid[i][j-1])
     return grid[-1][-1]`},
 {id:148,num:63,title:"Unique Paths II",diff:"Medium",cat:"Multidimensional DP",hint:"有障碍的网格路径数",approach:"dp[i][j]=dp[i-1][j]+dp[i][j-1]，障碍格为0",complexity:"O(m*n) / O(m*n)",gotcha:"障碍格dp=0；起点有障碍返回0",
+example:"Input: obstacleGrid=[[0,0,0],[0,1,0],[0,0,0]]\nOutput: 2",
 code:`def uniquePathsWithObstacles(grid):
     m,n=len(grid),len(grid[0])
     dp=[[0]*n for _ in range(m)]
@@ -1626,6 +1778,7 @@ code:`def uniquePathsWithObstacles(grid):
             if grid[i][j]==0: dp[i][j]=dp[i-1][j]+dp[i][j-1]
     return dp[-1][-1]`},
 {id:149,num:97,title:"Interleaving String",diff:"Medium",cat:"Multidimensional DP",hint:"s3是否由s1 s2 交错组成",approach:"2D DP：dp[i][j]=s1[:i]和s2[:j]能否组成s3[:i+j]",complexity:"O(m*n) / O(n)（滚动数组）",gotcha:"空间可优化到O(n)",
+example:"Input: s1=\"aabcc\", s2=\"dbbca\", s3=\"aadbbcbcac\"\nOutput: true",
 code:`def isInterleave(s1,s2,s3):
     m,n=len(s1),len(s2)
     if m+n!=len(s3): return False
@@ -1637,6 +1790,7 @@ code:`def isInterleave(s1,s2,s3):
             dp[j]=(dp[j] and s1[i-1]==s3[i+j-1]) or (dp[j-1] and s2[j-1]==s3[i+j-1])
     return dp[n]`},
 {id:150,num:72,title:"Edit Distance",diff:"Medium",cat:"Multidimensional DP",hint:"最少编辑次数（Levenshtein）",approach:"dp[i][j]=s1[:i]变s2[:j]的最小操作数",complexity:"O(m*n) / O(n)（滚动数组）",gotcha:"三种操作：insert, delete, replace",
+example:"Input: word1=\"horse\", word2=\"ros\"\nOutput: 3",
 code:`def minDistance(word1,word2):
     m,n=len(word1),len(word2);dp=list(range(n+1))
     for i in range(1,m+1):
@@ -1647,7 +1801,30 @@ code:`def minDistance(word1,word2):
             else: dp[j]=1+min(prev,dp[j],dp[j-1])
             prev=tmp
     return dp[n]`},
+// ── Extra: 347 + 239 ─────────────────────────────────────────────
+{id:151,num:347,title:"Top K Frequent Elements",diff:"Medium",cat:"Heap",hint:"出现频率前k的元素",approach:"Counter统计频率，min-heap维护大小为k的堆（存(freq,val)）",complexity:"O(n log k) / O(n)",gotcha:"min-heap size k，比全排序O(n log n)更优",
+example:"Input: nums=[1,2,1,2,1,2,3,1,3,2], k=2\nOutput: [1,2]",
+code:`import heapq
+from collections import Counter
+def topKFrequent(nums,k):
+    count=Counter(nums);heap=[]
+    for val,freq in count.items():
+        heapq.heappush(heap,(freq,val))
+        if len(heap)>k: heapq.heappop(heap)
+    return [val for freq,val in heap]`},
+{id:152,num:239,title:"Sliding Window Maximum",diff:"Hard",cat:"Sliding Window",hint:"每个大小为k的窗口中的最大值",approach:"单调递减双端队列（deque存index），队头为当前窗口最大值",complexity:"O(n) / O(k)",gotcha:"队头out of window时popleft；新元素进来时从队尾移除更小的",
+example:"Input: nums=[1,3,-1,-3,5,3,6,7], k=3\nOutput: [3,3,5,5,6,7]",
+code:`from collections import deque
+def maxSlidingWindow(nums,k):
+    dq=deque();res=[]
+    for i,n in enumerate(nums):
+        while dq and dq[0]<i-k+1: dq.popleft()
+        while dq and nums[dq[-1]]<n: dq.pop()
+        dq.append(i)
+        if i>=k-1: res.append(nums[dq[0]])
+    return res`},
 ];
+
 // ==================== DATABASE PROBLEMS ====================
 const DB_PROBLEMS = [
   {id:201,num:1285,title:"Find Start and End of Continuous Ranges",diff:"Hard",cat:"island",hint:"连续数字找每段起止（island经典）",approach:"id - ROW_NUMBER() 得 group_id，同组内 min/max 即起止",complexity:"O(n)",gotcha:"ROW_NUMBER() 无 PARTITION BY，直接按 log_id 排序",
@@ -1841,7 +2018,9 @@ function setFilter(mode,el){
   else if(mode==='again') lcFiltered=LC_PROBLEMS.filter(p=>progress[p.id]==='again');
   else if(['Easy','Medium','Hard'].includes(mode)) lcFiltered=LC_PROBLEMS.filter(p=>p.diff===mode);
   else lcFiltered=LC_PROBLEMS.filter(p=>p.cat===mode);
-  currentIdx=0;renderCard();
+  currentIdx=0;
+  if(lcFiltered.length===0) document.getElementById('action-row').style.display='none';
+  renderCard();
   if(document.getElementById('list-view').style.display!=='none') renderList();
 }
 function setDbFilter(mode,el){
@@ -1860,6 +2039,7 @@ function renderCard(){
     document.getElementById('cf-title').textContent='没有题目';
     document.getElementById('card-counter').textContent='0/0';
     document.getElementById('progress-fill').style.width='0%';
+    document.getElementById('action-row').style.display='none';
     return;
   }
   const p=list[currentIdx];
@@ -1873,6 +2053,8 @@ function renderCard(){
   document.getElementById('cf-num').textContent=`#${p.num}`;
   document.getElementById('cf-title').textContent=p.title;
   document.getElementById('cf-hint').innerHTML=p.hint;
+  document.getElementById('cf-example-text').innerHTML=(p.example||'').replace(/\n/g,'<br>');
+  document.getElementById('cf-example').style.display=p.example?'block':'none';
   document.getElementById('cb-diff').textContent=isDB?'SQL':p.diff;
   document.getElementById('cb-diff').className=`diff-badge ${isDB?'SQL':p.diff}`;
   document.getElementById('cb-num').textContent=`#${p.num}`;
@@ -1892,7 +2074,10 @@ function flipCard(){
   document.getElementById('action-row').style.display=isFlipped?'flex':'none';
 }
 function rate(r){
-  const p=currentList()[currentIdx];
+  const list=currentList();
+  if(!list.length||currentIdx>=list.length) return;
+  const p=list[currentIdx];
+  if(!p) return;
   progress[p.id]=r;saveProgress();nextCard();
 }
 function nextCard(){
@@ -1979,7 +2164,10 @@ function askPreset(q){document.getElementById('ai-input').value=q;sendAI();}
 async function sendAI(){
   const input=document.getElementById('ai-input');
   const q=input.value.trim();if(!q)return;
-  const p=currentList()[currentIdx];
+  const list=currentList();
+  if(!list.length||currentIdx>=list.length) return;
+  const p=list[currentIdx];
+  if(!p) return;
   const btn=document.getElementById('ai-send-btn');
   const resp=document.getElementById('ai-response');
   btn.disabled=true;resp.className='ai-response loading';resp.textContent='思考中…';
